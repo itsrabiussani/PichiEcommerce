@@ -1,7 +1,44 @@
-node_modules
-dist
-dist-ssr
-*.local
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Environment variables (keep example template tracked)
 .env
-.env.local
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local caches & temporary files
+*.local
+.vite/
+.cache/
+.tmp/
+coverage/
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
+
+# IDE & OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 .DS_Store
+Thumbs.db
+Desktop.ini

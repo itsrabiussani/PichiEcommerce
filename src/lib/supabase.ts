@@ -436,8 +436,7 @@ export async function createPichiPieCheckout(
       if (!rpcError && rpcRes && rpcRes.success) {
         return {
           success: true,
-          orderId: newOrderId,
-          message: `Order #${newOrderId} successfully placed! Thank you for shopping with PichiPie Bangladesh.`
+          orderId: rpcRes.order_id
         };
       }
       if (rpcRes && rpcRes.error) {

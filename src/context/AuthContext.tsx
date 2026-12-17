@@ -9,6 +9,7 @@ export interface UserProfile {
   isPhoneVerified: boolean;
   division: string;
   district?: string;
+  role?: 'customer' | 'admin';
   created_at: string;
 }
 
@@ -141,7 +142,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           target_id: newUser.id,
         });
       });
-    } catch (e) {}
+    } catch (e) { }
 
     return { success: true };
   };

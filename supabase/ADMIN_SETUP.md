@@ -32,8 +32,8 @@ psql "postgresql://postgres:postgres@localhost:54322/postgres" -c "
 "
 ```
 
-## Admin Portal Login Credentials
+## Admin Portal Access
 
-- **URL**: `http://localhost:5177/` (Click **Admin Login** in Header)
-- **Email**: `admin@pichipie.com`
-- **Password**: `admin123`
+- **URL**: `http://localhost:5173/` (Navigate to **Admin Login** in the header or append `#admin` to the URL)
+- **Email**: `admin@pichipie.com` (or the email you inserted into `auth.users` and `public.admin_users`)
+- **Password**: `<your-chosen-strong-password>` (set when creating the user in Supabase Auth)

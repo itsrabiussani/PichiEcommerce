@@ -178,7 +178,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
-      
+
       {/* Back Button */}
       <button
         onClick={onBack}
@@ -190,7 +190,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
       {/* MAIN PRODUCT DISPLAY GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 bg-slate-900/90 border border-purple-500/30 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden border-glow">
-        
+
         {/* LEFT: GALLERY */}
         <div className="space-y-4">
           <div className="aspect-square rounded-3xl overflow-hidden bg-slate-950 border border-slate-800 relative shadow-2xl group">
@@ -199,7 +199,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               alt={product.name}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
-            
+
             <div className="absolute top-4 left-4 bg-gradient-to-r from-red-600 to-pink-600 text-white text-xs font-black px-3.5 py-1 rounded-full shadow-lg flex items-center gap-1.5">
               <Zap className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
               <span>FLASH SALE OFFER</span>
@@ -212,11 +212,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <button
                   key={idx}
                   onClick={() => setSelectedImage(img)}
-                  className={`w-20 h-20 rounded-2xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${
-                    selectedImage === img
-                      ? 'border-pink-500 scale-105 shadow-lg shadow-pink-500/30'
-                      : 'border-slate-800 opacity-60 hover:opacity-100'
-                  }`}
+                  className={`w-20 h-20 rounded-2xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${selectedImage === img
+                    ? 'border-pink-500 scale-105 shadow-lg shadow-pink-500/30'
+                    : 'border-slate-800 opacity-60 hover:opacity-100'
+                    }`}
                 >
                   <img src={img} alt="" className="w-full h-full object-cover" />
                 </button>
@@ -239,9 +238,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
         {/* RIGHT: DETAILS & ACTIONS */}
         <div className="flex flex-col justify-between space-y-6">
-          
+
           <div className="space-y-4">
-            
+
             {/* Category & Star Rating */}
             <div className="flex items-center justify-between">
               <span className="px-3.5 py-1 rounded-full bg-purple-950/80 border border-purple-500/30 text-purple-300 text-xs font-black uppercase tracking-wider">
@@ -310,11 +309,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                                   [key]: val,
                                 }))
                               }
-                              className={`px-5 py-2.5 rounded-2xl text-xs font-bold border transition-all cursor-pointer ${
-                                isSelected
-                                  ? 'bg-gradient-to-r from-purple-600 to-pink-600 border-pink-400 text-white shadow-lg animated-border-hover'
-                                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
-                              }`}
+                              className={`px-5 py-2.5 rounded-2xl text-xs font-bold border transition-all cursor-pointer ${isSelected
+                                ? 'bg-gradient-to-r from-purple-600 to-pink-600 border-pink-400 text-white shadow-lg animated-border-hover'
+                                : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
+                                }`}
                             >
                               {val}
                             </button>
@@ -343,7 +341,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
           {/* DESKTOP ADD TO CART ACTION BAR */}
           <div className="pt-6 border-t border-slate-800 flex items-center gap-4">
-            
+
             {/* Quantity selector */}
             <div className="flex items-center bg-slate-950 border border-slate-800 rounded-2xl p-1 shrink-0">
               <button
@@ -390,17 +388,16 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
       {/* CUSTOMER REVIEWS & Q&A SECTION */}
       <div className="bg-slate-900/90 border border-purple-500/30 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-8 animated-border-hover">
-        
+
         {/* Section Tabs Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setActiveTab('reviews')}
-              className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-black transition-all cursor-pointer flex items-center gap-2 ${
-                activeTab === 'reviews'
-                  ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-pink-600/20'
-                  : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
-              }`}
+              className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-black transition-all cursor-pointer flex items-center gap-2 ${activeTab === 'reviews'
+                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-pink-600/20'
+                : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                }`}
             >
               <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
               <span>Customer Reviews ({reviews.length})</span>
@@ -408,11 +405,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
             <button
               onClick={() => setActiveTab('questions')}
-              className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-black transition-all cursor-pointer flex items-center gap-2 ${
-                activeTab === 'questions'
-                  ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-pink-600/20'
-                  : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
-              }`}
+              className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-black transition-all cursor-pointer flex items-center gap-2 ${activeTab === 'questions'
+                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-pink-600/20'
+                : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                }`}
             >
               <HelpCircle className="w-4 h-4 text-cyan-400" />
               <span>Questions & Answers ({questions.length})</span>
@@ -432,7 +428,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         {/* TAB 1: CUSTOMER REVIEWS */}
         {activeTab === 'reviews' && (
           <div className="space-y-8">
-            
+
             {/* Review Submission Box / Verified Purchase Check */}
             <div className="p-6 bg-slate-950 rounded-2xl border border-slate-800 space-y-4">
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -454,7 +450,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               {!user ? (
                 <div className="text-center py-4 space-y-3">
                   <p className="text-xs text-slate-300">Please Sign In with your account to leave a verified review.</p>
-                  <Button variant="primary" size="sm" onClick={openAuthModal}>
+                  <Button variant="primary" size="sm" onClick={() => openAuthModal('signin')}>
                     Sign In to Write Review
                   </Button>
                 </div>
@@ -486,11 +482,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                           className="p-1 hover:scale-125 transition-transform"
                         >
                           <Star
-                            className={`w-5 h-5 ${
-                              star <= newRating
-                                ? 'text-amber-400 fill-amber-400'
-                                : 'text-slate-700'
-                            }`}
+                            className={`w-5 h-5 ${star <= newRating
+                              ? 'text-amber-400 fill-amber-400'
+                              : 'text-slate-700'
+                              }`}
                           />
                         </button>
                       ))}
@@ -570,9 +565,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                           {[1, 2, 3, 4, 5].map((star) => (
                             <Star
                               key={star}
-                              className={`w-3.5 h-3.5 ${
-                                star <= rev.rating ? 'text-amber-400 fill-amber-400' : 'text-slate-800'
-                              }`}
+                              className={`w-3.5 h-3.5 ${star <= rev.rating ? 'text-amber-400 fill-amber-400' : 'text-slate-800'
+                                }`}
                             />
                           ))}
                         </div>
@@ -595,7 +589,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         {/* TAB 2: QUESTIONS & ANSWERS */}
         {activeTab === 'questions' && (
           <div className="space-y-8">
-            
+
             {/* Ask Question Box */}
             <div className="p-6 bg-slate-950 rounded-2xl border border-slate-800 space-y-4">
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -611,7 +605,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               {!user ? (
                 <div className="text-center py-4 space-y-3">
                   <p className="text-xs text-slate-300">Please Sign In to ask questions about this product.</p>
-                  <Button variant="primary" size="sm" onClick={openAuthModal}>
+                  <Button variant="primary" size="sm" onClick={() => openAuthModal('signin')}>
                     Sign In to Ask Question
                   </Button>
                 </div>
