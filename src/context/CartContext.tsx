@@ -126,7 +126,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const attrString = Object.values(selectedVariant.attributes || {}).join(' / ');
     const price = selectedVariant.price_override ?? product.base_price;
     showToastData({
-      title: 'Added to Shopping Bag! 🛍️',
+      title: 'Added to Shopping Bag',
       subtitle: `${quantity}x ${product.name}${attrString ? ` (${attrString})` : ''}`,
       image: product.images?.[0] || 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb',
       price: price * quantity,
@@ -145,7 +145,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     showToastData({
-      title: 'Combo Package Added! 🎁',
+      title: 'Combo Package Added',
       subtitle: combo.name,
       image: combo.image_url || 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48',
       price: combo.combo_price,

@@ -427,7 +427,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={() => openAuthModal('signin')}
-              className="px-3.5 py-2 bg-white hover:bg-[#F3EFE8] border border-[#1A1A1A]/15 text-xs font-semibold text-[#1A1A1A] rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
+              className="px-3 sm:px-3.5 py-2 bg-white hover:bg-[#F3EFE8] border border-[#1A1A1A]/15 text-xs font-semibold text-[#1A1A1A] rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <User className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Sign In</span>
@@ -439,7 +439,7 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={onOpenCart}
             aria-label={`Open shopping bag, ${cartCount} items`}
-            className="relative px-3 py-2 bg-[#1A1A1A] hover:bg-[#9E2A2B] text-[#FAF8F5] rounded-xl transition-colors flex items-center gap-2 cursor-pointer"
+            className="relative px-3 py-2 bg-[#1A1A1A] hover:bg-[#9E2A2B] text-[#FAF8F5] rounded-xl transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
           >
             <ShoppingBag className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline text-xs font-semibold">Bag</span>

@@ -90,16 +90,30 @@ function AppContent() {
 
   const { addToCart, addComboToCart, toastMessage, toastData, dismissToast } = useCart();
 
-  // Admin Access Triggers (#admin URL route or Ctrl + Shift + Win hotkey)
+  // Admin Access & Hash Route Sync
   useEffect(() => {
-    const checkAdminRoute = () => {
+    const syncRouteFromLocation = () => {
       const href = window.location.href.toLowerCase();
       if (href.includes('#admin') || href.includes('?admin') || href.includes('/admin')) {
         setIsAdminMode(true);
+        return;
+      }
+      const rawHash = window.location.hash.replace('#', '').toLowerCase();
+      if (rawHash === 'catalog' || rawHash === 'products') {
+        setActiveTab('products');
+      } else if (
+        rawHash === 'home' ||
+        rawHash === 'flash-sale' ||
+        rawHash === 'custom-gift-box' ||
+        rawHash === 'track-order' ||
+        rawHash === 'profile' ||
+        rawHash === 'checkout'
+      ) {
+        setActiveTab(rawHash);
       }
     };
-    checkAdminRoute();
-    window.addEventListener('hashchange', checkAdminRoute);
+    syncRouteFromLocation();
+    window.addEventListener('hashchange', syncRouteFromLocation);
 
     const handleKeyDown = (e: KeyboardEvent) => {
       const isWinKey = e.key === 'Meta' || e.key === 'Win' || e.code === 'MetaLeft' || e.code === 'MetaRight';
@@ -111,7 +125,7 @@ function AppContent() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      window.removeEventListener('hashchange', checkAdminRoute);
+      window.removeEventListener('hashchange', syncRouteFromLocation);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
@@ -398,7 +412,7 @@ function AppContent() {
           />
         )}
 
-        {isAuthModalOpen && <AuthModal />}
+        {isAuthModalOpen && !isAdminMode && <AuthModal />}
       </Suspense>
 
       {/* Editorial Footer */}
