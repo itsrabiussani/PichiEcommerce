@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, X, ShieldCheck, ShieldAlert, Sparkles } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 
 interface PasswordStrengthIndicatorProps {
   password?: string;
@@ -31,20 +31,20 @@ export const getPasswordStrength = (password: string = ''): PasswordRules => {
   if (hasSpecial) score += 1;
 
   let label: 'Weak' | 'Fair' | 'Good' | 'Strong' = 'Weak';
-  let color = 'bg-rose-500';
+  let color = 'bg-[#B91C1C]';
 
   if (score <= 2) {
     label = 'Weak';
-    color = 'bg-rose-500';
+    color = 'bg-[#B91C1C]';
   } else if (score === 3) {
     label = 'Fair';
-    color = 'bg-amber-500';
+    color = 'bg-[#B58938]';
   } else if (score === 4) {
     label = 'Good';
-    color = 'bg-cyan-500';
+    color = 'bg-[#1A1A1A]';
   } else {
     label = 'Strong';
-    color = 'bg-emerald-500';
+    color = 'bg-[#1F6F50]';
   }
 
   return {
@@ -65,57 +65,58 @@ export const PasswordStrengthIndicator: React.FC<PasswordStrengthIndicatorProps>
   const rules = getPasswordStrength(password);
 
   return (
-    <div className="space-y-2.5 p-3 rounded-2xl bg-slate-950/80 border border-slate-800 text-xs mt-2 animate-in fade-in duration-200">
-      
-      {/* Visual Meter Bar */}
-      <div className="space-y-1">
+    <div className="space-y-2.5 p-3 rounded-xl bg-[#F3EFE8] border border-[#1A1A1A]/10 text-xs mt-2">
+      <div className="space-y-1.5">
         <div className="flex items-center justify-between text-[11px]">
-          <span className="font-bold text-slate-400">Password Security Strength:</span>
-          <span className={`font-black uppercase tracking-wider ${
-            rules.label === 'Strong' ? 'text-emerald-400' :
-            rules.label === 'Good' ? 'text-cyan-400' :
-            rules.label === 'Fair' ? 'text-amber-400' : 'text-rose-400'
-          }`}>
+          <span className="font-medium text-[#4A4742]">Password strength</span>
+          <span
+            className={`font-semibold tabular-nums ${
+              rules.label === 'Strong'
+                ? 'text-[#1F6F50]'
+                : rules.label === 'Good'
+                ? 'text-[#1A1A1A]'
+                : rules.label === 'Fair'
+                ? 'text-[#9A5B13]'
+                : 'text-[#B91C1C]'
+            }`}
+          >
             {rules.label} ({rules.score}/5)
           </span>
         </div>
 
-        {/* 5 Segment Meter */}
         <div className="grid grid-cols-5 gap-1.5 h-1.5 w-full">
           {[1, 2, 3, 4, 5].map((seg) => (
             <div
               key={seg}
-              className={`h-full rounded-full transition-all duration-300 ${
-                seg <= rules.score ? rules.color : 'bg-slate-800'
+              className={`h-full rounded-full transition-colors duration-200 ${
+                seg <= rules.score ? rules.color : 'bg-[#1A1A1A]/10'
               }`}
             />
           ))}
         </div>
       </div>
 
-      {/* Rules Checklist */}
-      <div className="grid grid-cols-2 gap-1.5 text-[10px] pt-1 border-t border-slate-800/80">
-        <div className={`flex items-center gap-1 font-semibold ${rules.hasMinLength ? 'text-emerald-400' : 'text-slate-500'}`}>
-          {rules.hasMinLength ? <Check className="w-3 h-3 text-emerald-400 shrink-0" /> : <X className="w-3 h-3 text-slate-600 shrink-0" />}
-          <span>8+ Characters</span>
+      <div className="grid grid-cols-2 gap-1.5 text-[11px] pt-1.5 border-t border-[#1A1A1A]/10">
+        <div className={`flex items-center gap-1.5 font-medium ${rules.hasMinLength ? 'text-[#1F6F50]' : 'text-[#767168]'}`}>
+          {rules.hasMinLength ? <Check className="w-3 h-3 shrink-0" /> : <X className="w-3 h-3 shrink-0" />}
+          <span>8+ characters</span>
         </div>
 
-        <div className={`flex items-center gap-1 font-semibold ${rules.hasUpper ? 'text-emerald-400' : 'text-slate-500'}`}>
-          {rules.hasUpper ? <Check className="w-3 h-3 text-emerald-400 shrink-0" /> : <X className="w-3 h-3 text-slate-600 shrink-0" />}
+        <div className={`flex items-center gap-1.5 font-medium ${rules.hasUpper ? 'text-[#1F6F50]' : 'text-[#767168]'}`}>
+          {rules.hasUpper ? <Check className="w-3 h-3 shrink-0" /> : <X className="w-3 h-3 shrink-0" />}
           <span>Uppercase (A-Z)</span>
         </div>
 
-        <div className={`flex items-center gap-1 font-semibold ${rules.hasNumber ? 'text-emerald-400' : 'text-slate-500'}`}>
-          {rules.hasNumber ? <Check className="w-3 h-3 text-emerald-400 shrink-0" /> : <X className="w-3 h-3 text-slate-600 shrink-0" />}
+        <div className={`flex items-center gap-1.5 font-medium ${rules.hasNumber ? 'text-[#1F6F50]' : 'text-[#767168]'}`}>
+          {rules.hasNumber ? <Check className="w-3 h-3 shrink-0" /> : <X className="w-3 h-3 shrink-0" />}
           <span>Number (0-9)</span>
         </div>
 
-        <div className={`flex items-center gap-1 font-semibold ${rules.hasSpecial ? 'text-emerald-400' : 'text-slate-500'}`}>
-          {rules.hasSpecial ? <Check className="w-3 h-3 text-emerald-400 shrink-0" /> : <X className="w-3 h-3 text-slate-600 shrink-0" />}
+        <div className={`flex items-center gap-1.5 font-medium ${rules.hasSpecial ? 'text-[#1F6F50]' : 'text-[#767168]'}`}>
+          {rules.hasSpecial ? <Check className="w-3 h-3 shrink-0" /> : <X className="w-3 h-3 shrink-0" />}
           <span>Symbol (!@#$)</span>
         </div>
       </div>
-
     </div>
   );
 };

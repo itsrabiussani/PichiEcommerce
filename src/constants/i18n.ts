@@ -25,9 +25,9 @@ export const I18N = {
 
   hero: {
     badge: 'Exclusive Bangladesh Collection',
-    title: 'Elevate Your Everyday Style & Tech',
-    subtitle: 'From authentic Dhakai Jamdani Sarees to fast 65W GaN Chargers. Express delivery anywhere in Bangladesh.',
-    shopBtn: 'Shop Products',
+    title: 'Handwoven Jamdani, curated beauty, and daily essentials',
+    subtitle: 'Authentic Dhakai Jamdani sarees, Reshmi glass bangles, and 65W GaN chargers delivered across Bangladesh.',
+    shopBtn: 'Shop Collection',
     comboBtn: 'View Combo Packages',
   },
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Heart, CreditCard } from 'lucide-react';
+import { CreditCard } from 'lucide-react';
 
 interface FooterProps {
   onNavigateToCatalog?: (catSlug?: string) => void;
@@ -7,91 +7,58 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onNavigateToCatalog }) => {
   return (
-    <footer className="bg-slate-950 border-t border-slate-900 py-6 sm:py-8 text-slate-400 text-xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        
-        {/* Top Row: Brand & Micro Quick Nav Links */}
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-6 pb-6 border-b border-slate-900/80">
-          
-          {/* Logo & Tagline */}
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-500 via-purple-600 to-pink-500 p-0.5 shadow-md shadow-purple-600/20">
-              <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-pink-400" />
-              </div>
-            </div>
-            <div>
-              <span className="text-base font-black text-white">
-                Pichi<span className="text-gradient-neon">Pie</span>
-              </span>
-              <span className="text-[11px] font-medium text-slate-400 block sm:inline sm:ml-2 sm:border-l sm:border-slate-800 sm:pl-2">
-                Bangladesh’s Premier Lifestyle & Heritage Store
-              </span>
-            </div>
-          </div>
-
-          {/* Micro Category Nav Pills */}
-          <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-extrabold text-slate-300">
-            <button
-              onClick={() => onNavigateToCatalog?.('saree')}
-              className="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 hover:border-pink-500/50 hover:text-white transition-all cursor-pointer"
-            >
-              Dhakai Sarees
-            </button>
-            <button
-              onClick={() => onNavigateToCatalog?.('churi')}
-              className="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 hover:border-pink-500/50 hover:text-white transition-all cursor-pointer"
-            >
-              Churi Bangles
-            </button>
-            <button
-              onClick={() => onNavigateToCatalog?.('lipstick')}
-              className="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 hover:border-pink-500/50 hover:text-white transition-all cursor-pointer"
-            >
-              Velvet Cosmetics
-            </button>
-            <button
-              onClick={() => onNavigateToCatalog?.('mens-clothing')}
-              className="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 hover:border-cyan-500/50 hover:text-white transition-all cursor-pointer"
-            >
-              Men's Wear
-            </button>
-            <button
-              onClick={() => onNavigateToCatalog?.('chargers')}
-              className="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 hover:border-purple-500/50 hover:text-white transition-all cursor-pointer"
-            >
-              Fast Chargers
-            </button>
-          </div>
-
-        </div>
-
-        {/* Bottom Row: Payment Micro Badges & Copyright */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px]">
-          
-          {/* Payment Micro Badges */}
-          <div className="flex flex-wrap items-center gap-2 text-slate-400">
-            <span className="text-slate-500 font-semibold flex items-center gap-1">
-              <CreditCard className="w-3.5 h-3.5 text-cyan-400" /> Accepted:
+    <footer className="bg-[#F3EFE8] border-t border-[#1A1A1A]/10 py-10 text-[#4A4742] text-xs">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8 border-b border-[#1A1A1A]/10">
+          <div className="space-y-1">
+            <span className="font-serif text-xl font-semibold text-[#1A1A1A] block">
+              Pichi<span className="text-[#9E2A2B]">Pie</span>
             </span>
-            <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-pink-400 font-extrabold">bKash</span>
-            <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-amber-400 font-extrabold">Nagad</span>
-            <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-purple-400 font-extrabold">Rocket</span>
-            <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-cyan-400 font-extrabold">Cash on Delivery</span>
+            <p className="text-xs text-[#767168]">
+              Dhaka heritage textiles, curated beauty, menswear, and daily essentials.
+            </p>
           </div>
 
-          {/* Copyright & Made in BD */}
-          <div className="flex items-center gap-4 text-slate-500 font-medium">
-            <span>© 2026 PichiPie Store.</span>
-            <div className="flex items-center gap-1 text-slate-400">
-              <span>Made with</span>
-              <Heart className="w-3.5 h-3.5 text-pink-500 fill-pink-500" />
-              <span>in BD</span>
-            </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+            {[
+              { label: 'Dhakai Sarees', slug: 'saree' },
+              { label: 'Glass Churi', slug: 'churi' },
+              { label: 'Cosmetics', slug: 'lipstick' },
+              { label: "Men's Wear", slug: 'mens-clothing' },
+              { label: 'Fast Chargers', slug: 'chargers' },
+            ].map((item) => (
+              <button
+                key={item.slug}
+                type="button"
+                onClick={() => onNavigateToCatalog?.(item.slug)}
+                className="px-3 py-1.5 rounded-lg bg-white border border-[#1A1A1A]/10 hover:border-[#9E2A2B]/40 text-[#1A1A1A] hover:text-[#9E2A2B] transition-colors cursor-pointer"
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
-
         </div>
 
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px]">
+          <div className="flex flex-wrap items-center gap-2 text-[#4A4742]">
+            <span className="text-[#767168] font-medium inline-flex items-center gap-1.5 mr-1">
+              <CreditCard className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Payment options:</span>
+            </span>
+            {['bKash', 'Nagad', 'Rocket', 'Cash on Delivery'].map((method) => (
+              <span
+                key={method}
+                className="px-2.5 py-1 rounded-md bg-white border border-[#1A1A1A]/10 text-[#1A1A1A] font-medium"
+              >
+                {method}
+              </span>
+            ))}
+          </div>
+
+          <p className="text-[#767168]">
+            © 2026 PichiPie Store. Nationwide delivery across Bangladesh.
+          </p>
+        </div>
       </div>
     </footer>
   );

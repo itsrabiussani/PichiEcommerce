@@ -18,11 +18,11 @@ export const supabase = isSupabaseConfigured
 // Mock Categories dataset for PichiPie Store
 export const MOCK_CATEGORIES: Category[] = [
   // Main Parent Categories
-  { id: 'cat-1', name: "Women's Fashion & Beauty 👩", slug: 'women', parent_category: null, image_url: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=800&q=80' },
-  { id: 'cat-2', name: "Men's Fashion & Accessories 👨", slug: 'men', parent_category: null, image_url: 'https://images.unsplash.com/photo-1490578474895-699cd4e2cf59?auto=format&fit=crop&w=800&q=80' },
-  { id: 'cat-3', name: 'Tech & Lifestyle Appliances ⚡', slug: 'electronics', parent_category: null, image_url: 'https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=800&q=80' },
-  { id: 'cat-4', name: 'Gift Packages & Combos 🎁', slug: 'combos-gifts', parent_category: null, image_url: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=80' },
-  
+  { id: 'cat-1', name: "Women's Fashion & Beauty", slug: 'women', parent_category: null, image_url: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=800&q=80' },
+  { id: 'cat-2', name: "Men's Fashion & Accessories", slug: 'men', parent_category: null, image_url: 'https://images.unsplash.com/photo-1490578474895-699cd4e2cf59?auto=format&fit=crop&w=800&q=80' },
+  { id: 'cat-3', name: 'Tech & Lifestyle Appliances', slug: 'electronics', parent_category: null, image_url: 'https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=800&q=80' },
+  { id: 'cat-4', name: 'Gift Packages & Combos', slug: 'combos-gifts', parent_category: null, image_url: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=80' },
+
   // Women Subcategories
   { id: 'sub-11', name: 'Sarees & Ethnic Wear', slug: 'saree', parent_category: 'cat-1', image_url: null },
   { id: 'sub-12', name: 'Reshmi Glass Churi & Bangles', slug: 'churi', parent_category: 'cat-1', image_url: null },
@@ -47,8 +47,13 @@ export const MOCK_CATEGORIES: Category[] = [
   { id: 'sub-42', name: 'Festive Combo Packages', slug: 'festive-combos', parent_category: 'cat-4', image_url: null },
 ];
 
-// Mock Products dataset (~30 products in BDT)
-let MOCK_PRODUCTS: ProductWithVariants[] = [
+// Mock Products dataset (lazily initialized so initial module parse stays fast)
+let cachedMockProducts: ProductWithVariants[] | null = null;
+
+function getMockProducts(): ProductWithVariants[] {
+  if (cachedMockProducts) return cachedMockProducts;
+  const nowIso = new Date().toISOString();
+  const baseProducts: ProductWithVariants[] = [
   {
     id: 'p-1',
     name: 'Traditional Dhakai Jamdani Saree',
@@ -232,7 +237,10 @@ let MOCK_PRODUCTS: ProductWithVariants[] = [
       ]
     };
   })
-];
+  ];
+  cachedMockProducts = baseProducts;
+  return cachedMockProducts;
+}
 
 // Mock Combos dataset
 export const MOCK_COMBOS: ComboPackage[] = [
@@ -374,7 +382,7 @@ export async function fetchProducts(includeInactive = false): Promise<ProductWit
       console.warn('Supabase fetch products failed, using mock:', e);
     }
   }
-  return includeInactive ? MOCK_PRODUCTS : MOCK_PRODUCTS.filter(p => p.status === 'active');
+  return includeInactive ? getMockProducts() : getMockProducts().filter(p => p.status === 'active');
 }
 
 export async function fetchCombos(): Promise<ComboPackage[]> {
@@ -454,7 +462,7 @@ export async function createPichiPieCheckout(
   for (const item of cartItems) {
     if (item.variant_id) {
       let targetVariant = null;
-      for (const prod of MOCK_PRODUCTS) {
+      for (const prod of getMockProducts()) {
         const v = prod.variants.find(v => v.id === item.variant_id);
         if (v) {
           targetVariant = v;
@@ -473,7 +481,7 @@ export async function createPichiPieCheckout(
   // Decrement Stock
   cartItems.forEach(item => {
     if (item.variant_id) {
-      MOCK_PRODUCTS.forEach(prod => {
+      getMockProducts().forEach(prod => {
         const v = prod.variants.find(v => v.id === item.variant_id);
         if (v) v.stock_qty -= item.quantity;
       });
@@ -503,14 +511,14 @@ export async function createPichiPieCheckout(
   try {
     addAdminNotification({
       type: 'order',
-      title: '📦 New Order Placed!',
+      title: 'New Order Placed',
       message: `${customerData.name} placed Order #${newOrderId} for ৳${calculatedTotal.toLocaleString('en-BD')}`,
       user_name: customerData.name,
       user_email: customerData.email,
       link_tab: 'orders',
       target_id: newOrderId,
     });
-  } catch (e) {}
+  } catch (e) { }
 
   // Sync to local storage for user order history and admin realtime dashboard
   try {
@@ -541,13 +549,19 @@ try {
 const saveReviewsToStorage = () => {
   try {
     localStorage.setItem('pichipie_reviews', JSON.stringify(MOCK_REVIEWS));
-  } catch (e) {}
+  } catch (e) { }
 };
 
 const saveQuestionsToStorage = () => {
   try {
     localStorage.setItem('pichipie_questions', JSON.stringify(MOCK_QUESTIONS));
-  } catch (e) {}
+  } catch (e) { }
+};
+
+let reviewSummaryCache: Map<string, { avgRating: number; count: number }> | null = null;
+
+const invalidateReviewSummaryCache = () => {
+  reviewSummaryCache = null;
 };
 
 export const fetchProductReviews = async (productId: string): Promise<ProductReview[]> => {
@@ -559,13 +573,26 @@ export const fetchAllProductReviews = async (): Promise<ProductReview[]> => {
 };
 
 export const getProductReviewSummary = (productId: string): { avgRating: number; count: number } => {
-  const prodReviews = MOCK_REVIEWS.filter((r) => r.product_id === productId);
-  if (prodReviews.length === 0) return { avgRating: 0, count: 0 };
-  const totalStars = prodReviews.reduce((sum, r) => sum + r.rating, 0);
-  return {
-    avgRating: Number((totalStars / prodReviews.length).toFixed(1)),
-    count: prodReviews.length,
-  };
+  if (!reviewSummaryCache) {
+    const totals = new Map<string, { sum: number; count: number }>();
+    for (const r of MOCK_REVIEWS) {
+      const curr = totals.get(r.product_id);
+      if (curr) {
+        curr.sum += r.rating;
+        curr.count += 1;
+      } else {
+        totals.set(r.product_id, { sum: r.rating, count: 1 });
+      }
+    }
+    reviewSummaryCache = new Map();
+    totals.forEach((val, key) => {
+      reviewSummaryCache!.set(key, {
+        avgRating: Number((val.sum / val.count).toFixed(1)),
+        count: val.count,
+      });
+    });
+  }
+  return reviewSummaryCache.get(productId) || { avgRating: 0, count: 0 };
 };
 
 export const checkUserHasPurchasedProduct = (userEmail: string, productId: string): boolean => {
@@ -598,20 +625,21 @@ export const addProductReview = async (
     created_at: new Date().toISOString(),
   };
   MOCK_REVIEWS.unshift(newReview);
+  invalidateReviewSummaryCache();
   saveReviewsToStorage();
 
   // Trigger Realtime Admin Notification
   try {
     addAdminNotification({
       type: 'review',
-      title: '⭐ New Customer Review!',
+      title: 'New Customer Review',
       message: `${reviewData.user_name} posted a ${reviewData.rating}★ review: "${reviewData.title}"`,
       user_name: reviewData.user_name,
       user_email: reviewData.user_email,
       link_tab: 'reviews_questions',
       target_id: newReview.id,
     });
-  } catch (e) {}
+  } catch (e) { }
 
   return newReview;
 };
@@ -629,6 +657,7 @@ export const replyToProductReview = async (reviewId: string, replyText: string):
 
 export const deleteProductReview = async (reviewId: string): Promise<boolean> => {
   MOCK_REVIEWS = MOCK_REVIEWS.filter((r) => r.id !== reviewId);
+  invalidateReviewSummaryCache();
   saveReviewsToStorage();
   return true;
 };
@@ -658,14 +687,14 @@ export const addProductQuestion = async (
   try {
     addAdminNotification({
       type: 'question',
-      title: '❓ New Product Question!',
+      title: 'New Product Question',
       message: `${questionData.user_name} asked: "${questionData.question}"`,
       user_name: questionData.user_name,
       user_email: questionData.user_email,
       link_tab: 'reviews_questions',
       target_id: newQuestion.id,
     });
-  } catch (e) {}
+  } catch (e) { }
 
   return newQuestion;
 };

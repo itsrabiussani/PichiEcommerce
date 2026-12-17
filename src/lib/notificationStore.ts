@@ -6,7 +6,7 @@ let MOCK_NOTIFICATIONS: AdminNotification[] = [
   {
     id: 'notif-1',
     type: 'order',
-    title: '📦 New Cash on Delivery Order',
+    title: 'New Cash on Delivery Order',
     message: 'Nusrat Jahan placed Order #BD-10904 for ৳6,250',
     user_name: 'Nusrat Jahan',
     user_email: 'nusrat@gmail.com',
@@ -17,7 +17,7 @@ let MOCK_NOTIFICATIONS: AdminNotification[] = [
   {
     id: 'notif-2',
     type: 'signup',
-    title: '👤 New Customer Registered',
+    title: 'New Customer Registered',
     message: 'Tanvir Ahmed (tanvir.bd@gmail.com) created a new account',
     user_name: 'Tanvir Ahmed',
     user_email: 'tanvir.bd@gmail.com',
@@ -28,7 +28,7 @@ let MOCK_NOTIFICATIONS: AdminNotification[] = [
   {
     id: 'notif-3',
     type: 'question',
-    title: '❓ New Product Question',
+    title: 'New Product Question',
     message: 'Sadia Rahman asked: "Does the Royal Katan Silk come with a blouse piece?"',
     user_name: 'Sadia Rahman',
     user_email: 'sadia@gmail.com',
@@ -39,7 +39,7 @@ let MOCK_NOTIFICATIONS: AdminNotification[] = [
   {
     id: 'notif-4',
     type: 'review',
-    title: '⭐ New 5-Star Customer Review',
+    title: 'New 5-Star Customer Review',
     message: 'Farhana Akter reviewed "Traditional Dhakai Jamdani Saree": "Exquisite quality fabric!"',
     user_name: 'Farhana Akter',
     user_email: 'farhana@gmail.com',

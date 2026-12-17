@@ -1,34 +1,79 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
+import { LazyMotion, domAnimation } from 'framer-motion';
 import { CartProvider, useCart } from './context/CartContext';
 import { Header } from './components/Header';
 import { HomePage } from './pages/HomePage';
-import { ProductListingPage } from './pages/ProductListingPage';
-import { ProductDetailPage } from './pages/ProductDetailPage';
-import { FlashSalePage } from './pages/FlashSalePage';
-import { TrackOrderPage } from './pages/TrackOrderPage';
-import { UserProfilePage } from './pages/UserProfilePage';
-import { CheckoutPage } from './pages/CheckoutPage';
-import { OrderConfirmationPage } from './pages/OrderConfirmationPage';
-import { ProductDetailModal } from './components/ProductDetailModal';
-import { ComboDetailModal } from './components/ComboDetailModal';
-import { CartDrawer } from './components/CartDrawer';
-import { AuthModal } from './components/AuthModal';
 import { Footer } from './components/Footer';
-import { BuildCustomGiftBoxPage } from './pages/BuildCustomGiftBoxPage';
-import { AdminAuthGate } from './components/AdminAuthGate';
-import { AdminDashboard } from './components/AdminDashboard';
 import { ProductWithVariants, ComboPackage } from './types/database';
 import { useAuth } from './context/AuthContext';
 import { I18N } from './constants/i18n';
-import { Sparkles, Heart, ArrowLeft } from 'lucide-react';
+import { optimizeImageUrl } from './lib/image';
+import { ArrowLeft, CheckCircle2, ShoppingBag, X } from 'lucide-react';
+
+// Route & Overlay Code Splitting (keeps initial storefront bundle small)
+const ProductListingPage = lazy(() =>
+  import('./pages/ProductListingPage').then((m) => ({ default: m.ProductListingPage }))
+);
+const ProductDetailPage = lazy(() =>
+  import('./pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage }))
+);
+const FlashSalePage = lazy(() =>
+  import('./pages/FlashSalePage').then((m) => ({ default: m.FlashSalePage }))
+);
+const BuildCustomGiftBoxPage = lazy(() =>
+  import('./pages/BuildCustomGiftBoxPage').then((m) => ({ default: m.BuildCustomGiftBoxPage }))
+);
+const CheckoutPage = lazy(() =>
+  import('./pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage }))
+);
+const OrderConfirmationPage = lazy(() =>
+  import('./pages/OrderConfirmationPage').then((m) => ({ default: m.OrderConfirmationPage }))
+);
+const TrackOrderPage = lazy(() =>
+  import('./pages/TrackOrderPage').then((m) => ({ default: m.TrackOrderPage }))
+);
+const UserProfilePage = lazy(() =>
+  import('./pages/UserProfilePage').then((m) => ({ default: m.UserProfilePage }))
+);
+
+const ProductDetailModal = lazy(() =>
+  import('./components/ProductDetailModal').then((m) => ({ default: m.ProductDetailModal }))
+);
+const ComboDetailModal = lazy(() =>
+  import('./components/ComboDetailModal').then((m) => ({ default: m.ComboDetailModal }))
+);
+const CartDrawer = lazy(() =>
+  import('./components/CartDrawer').then((m) => ({ default: m.CartDrawer }))
+);
+const AuthModal = lazy(() =>
+  import('./components/AuthModal').then((m) => ({ default: m.AuthModal }))
+);
+
+const AdminAuthGate = lazy(() =>
+  import('./components/AdminAuthGate').then((m) => ({ default: m.AdminAuthGate }))
+);
+const AdminDashboard = lazy(() =>
+  import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
+
+const PageFallback: React.FC = () => (
+  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div className="h-10 w-56 rounded-lg bg-[#EAE4DA] mb-6" />
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {[1, 2, 3, 4].map((n) => (
+        <div key={n} className="h-80 rounded-2xl bg-[#F3EFE8] border border-[#1A1A1A]/10" />
+      ))}
+    </div>
+  </div>
+);
 
 function AppContent() {
   const [activeTab, setActiveTab] = useState<string>('home');
   const [selectedCategorySlug, setSelectedCategorySlug] = useState<string | undefined>(undefined);
   const [searchQuery, setSearchQuery] = useState('');
-  
-  const { user, openAuthModal } = useAuth();
-  
+
+  const { user, openAuthModal, isAuthModalOpen } = useAuth();
+
   const [selectedProduct, setSelectedProduct] = useState<ProductWithVariants | null>(null);
   const [detailProductPage, setDetailProductPage] = useState<ProductWithVariants | null>(null);
   const [selectedCombo, setSelectedCombo] = useState<ComboPackage | null>(null);
@@ -36,7 +81,6 @@ function AppContent() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isAdminMode, setIsAdminMode] = useState(false);
 
-  // Order confirmation state
   const [confirmedOrder, setConfirmedOrder] = useState<{
     orderId: string;
     total: number;
@@ -46,7 +90,7 @@ function AppContent() {
 
   const { addToCart, addComboToCart, toastMessage, toastData, dismissToast } = useCart();
 
-  // Secure Admin Access Triggers (#admin URL route or Ctrl + Shift + Win / A hotkey)
+  // Admin Access Triggers (#admin URL route or Ctrl + Shift + Win hotkey)
   useEffect(() => {
     const checkAdminRoute = () => {
       const href = window.location.href.toLowerCase();
@@ -58,9 +102,7 @@ function AppContent() {
     window.addEventListener('hashchange', checkAdminRoute);
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Hotkey: Ctrl + Shift + Win only
       const isWinKey = e.key === 'Meta' || e.key === 'Win' || e.code === 'MetaLeft' || e.code === 'MetaRight';
-
       if (e.ctrlKey && e.shiftKey && isWinKey) {
         e.preventDefault();
         setIsAdminMode((prev) => !prev);
@@ -74,7 +116,6 @@ function AppContent() {
     };
   }, []);
 
-  // Sync tab with browser history & URL hash & scroll to top
   const changeTab = (newTab: string, pushToHistory = true) => {
     setActiveTab(newTab);
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -87,26 +128,20 @@ function AppContent() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [activeTab]);
 
-  // Browser Back Button (popstate listener)
   useEffect(() => {
     const handlePopState = (e: PopStateEvent) => {
-      // 1. Close cart drawer if open
       if (isCartOpen) {
         setIsCartOpen(false);
         return;
       }
-      // 2. Close quick product modal if open
       if (selectedProduct) {
         setSelectedProduct(null);
         return;
       }
-      // 3. Close combo modal if open
       if (selectedCombo) {
         setSelectedCombo(null);
         return;
       }
-
-      // 4. Navigate tab back
       const target = e.state?.tab || window.location.hash.replace('#', '') || 'home';
       setActiveTab(target);
     };
@@ -139,47 +174,51 @@ function AppContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-pink-500 selection:text-white">
-      
-      {/* Ultra-Modern Add to Cart Notification Card */}
+    <div className="min-h-screen bg-[#FAF8F5] text-[#1A1A1A] flex flex-col font-sans selection:bg-[#9E2A2B] selection:text-[#FAF8F5]">
+      {/* Editorial Add-to-Bag Notification Card */}
       {(toastData || toastMessage) && (
-        <div className="fixed bottom-6 right-6 z-50 max-w-sm w-full bg-slate-900/95 backdrop-blur-xl border border-pink-500/40 rounded-3xl p-4 shadow-[0_20px_50px_rgba(236,72,153,0.25)] flex items-center gap-3 animate-in fade-in slide-in-from-bottom-5 duration-300">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 right-6 z-50 max-w-sm w-[calc(100%-3rem)] bg-white border border-[#1A1A1A]/15 rounded-2xl p-4 shadow-[0_18px_40px_-14px_rgba(26,26,26,0.18)] flex items-center gap-3.5"
+        >
           {toastData?.image ? (
             <img
-              src={toastData.image}
-              alt="Added product"
-              className="w-12 h-12 object-cover rounded-2xl border border-pink-500/30 shrink-0 shadow-md"
+              src={optimizeImageUrl(toastData.image, 120, 75)}
+              alt=""
+              className="w-12 h-12 object-cover rounded-xl border border-[#1A1A1A]/10 shrink-0"
             />
           ) : (
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-pink-500 to-purple-600 p-0.5 shrink-0 shadow-md">
-              <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
-                <Sparkles className="w-6 h-6 text-pink-400 animate-pulse" />
-              </div>
+            <div className="w-11 h-11 rounded-xl bg-[#1F6F50]/10 border border-[#1F6F50]/20 text-[#1F6F50] shrink-0 flex items-center justify-center">
+              <CheckCircle2 className="w-5 h-5" />
             </div>
           )}
 
           <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between">
-              <h4 className="text-xs font-black text-white truncate">
-                {toastData?.title || 'Notification'}
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="text-xs font-semibold text-[#1A1A1A] truncate">
+                {toastData?.title || 'Added to bag'}
               </h4>
               <button
                 onClick={dismissToast}
-                className="text-slate-400 hover:text-white text-xs font-bold p-1 rounded-full hover:bg-slate-800 transition-colors"
+                aria-label="Dismiss notification"
+                className="text-[#767168] hover:text-[#1A1A1A] p-1 rounded-lg hover:bg-[#F3EFE8] transition-colors cursor-pointer"
               >
-                ✕
+                <X className="w-3.5 h-3.5" />
               </button>
             </div>
 
-            <p className="text-[11px] text-slate-300 font-bold line-clamp-1 mt-0.5">
+            <p className="text-[11px] text-[#4A4742] line-clamp-1 mt-0.5">
               {toastData?.subtitle || toastMessage}
             </p>
 
-            <div className="flex items-center justify-between mt-2 pt-1 border-t border-slate-800/80">
+            <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#1A1A1A]/10">
               {toastData?.price ? (
-                <span className="text-xs font-black text-pink-400">{I18N.formatBDT(toastData.price)}</span>
+                <span className="text-xs font-semibold text-[#9E2A2B] tabular-nums">
+                  {I18N.formatBDT(toastData.price)}
+                </span>
               ) : (
-                <span className="text-[10px] text-emerald-400 font-bold">● Item Saved</span>
+                <span className="text-[11px] text-[#1F6F50] font-medium">Saved to bag</span>
               )}
 
               <button
@@ -187,9 +226,10 @@ function AppContent() {
                   dismissToast();
                   setIsCartOpen(true);
                 }}
-                className="px-2.5 py-1 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-black text-[10px] rounded-xl shadow-sm transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#1A1A1A] hover:bg-[#9E2A2B] text-[#FAF8F5] font-semibold text-[11px] rounded-lg transition-colors cursor-pointer"
               >
-                View Bag 🛒
+                <ShoppingBag className="w-3 h-3" />
+                <span>View Bag</span>
               </button>
             </div>
           </div>
@@ -205,7 +245,12 @@ function AppContent() {
             changeTab(tab);
           }}
           searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
+          setSearchQuery={(q) => {
+            setSearchQuery(q);
+            if (q.trim() && activeTab !== 'products') {
+              changeTab('products');
+            }
+          }}
           onOpenCart={() => setIsCartOpen(true)}
           isAdmin={isAdminMode}
           setIsAdmin={setIsAdminMode}
@@ -213,43 +258,47 @@ function AppContent() {
         />
       )}
 
-      {/* Global Sticky Back Navigation Bar (Visible on sub-pages when not home) */}
+      {/* Sub-page Back Navigation Bar */}
       {!isAdminMode && activeTab !== 'home' && (
-        <div className="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 sm:px-8 py-2 flex items-center justify-between sticky top-16 z-30 shadow-md">
-          <button
-            onClick={handleNavigateBack}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-200 hover:text-white text-xs font-bold transition-all cursor-pointer shadow-sm group"
-          >
-            <ArrowLeft className="w-4 h-4 text-pink-400 group-hover:-translate-x-1 transition-transform" />
-            <span>Back to Previous Page</span>
-          </button>
+        <div className="bg-[#F3EFE8] border-b border-[#1A1A1A]/10 px-4 sm:px-8 py-2.5">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+            <button
+              onClick={handleNavigateBack}
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white hover:bg-[#FAF8F5] border border-[#1A1A1A]/15 text-[#1A1A1A] text-xs font-medium transition-colors cursor-pointer group"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-[#9E2A2B] group-hover:-translate-x-0.5 transition-transform" />
+              <span>Back</span>
+            </button>
 
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider hidden sm:block">
-            PichiPie Store • {activeTab.replace('-', ' ')}
-          </span>
+            <span className="text-xs font-medium text-[#767168] capitalize hidden sm:block">
+              PichiPie Store / {activeTab.replace(/-/g, ' ')}
+            </span>
 
-          <button
-            onClick={() => changeTab('home')}
-            className="text-xs font-bold text-cyan-400 hover:text-cyan-300 transition-colors cursor-pointer"
-          >
-            Go to Store Home 🏠
-          </button>
+            <button
+              onClick={() => changeTab('home')}
+              className="text-xs font-semibold text-[#9E2A2B] hover:text-[#1A1A1A] transition-colors cursor-pointer"
+            >
+              Store Home
+            </button>
+          </div>
         </div>
       )}
 
       {/* Main Body */}
       <main className="flex-1">
         {isAdminMode ? (
-          <AdminAuthGate onExitAdmin={() => setIsAdminMode(false)}>
-            <AdminDashboard />
-          </AdminAuthGate>
+          <Suspense fallback={<PageFallback />}>
+            <AdminAuthGate onExitAdmin={() => setIsAdminMode(false)}>
+              <AdminDashboard />
+            </AdminAuthGate>
+          </Suspense>
         ) : (
-          <>
+          <Suspense fallback={<PageFallback />}>
             {activeTab === 'home' && (
               <HomePage
                 onSelectProduct={handleSelectProduct}
                 onNavigateToCatalog={handleNavigateToCatalog}
-                onNavigateToFlashSale={() => setActiveTab('flash-sale')}
+                onNavigateToFlashSale={() => changeTab('flash-sale')}
               />
             )}
 
@@ -263,37 +312,35 @@ function AppContent() {
             {activeTab === 'flash-sale' && (
               <FlashSalePage
                 onSelectProduct={handleSelectProduct}
-                onBackToHome={() => setActiveTab('home')}
+                onBackToHome={() => changeTab('home')}
               />
             )}
 
             {activeTab === 'custom-gift-box' && (
               <BuildCustomGiftBoxPage
-                onNavigateHome={() => setActiveTab('home')}
+                onNavigateHome={() => changeTab('home')}
                 onOpenCart={() => setIsCartOpen(true)}
               />
             )}
 
             {activeTab === 'track-order' && (
               <TrackOrderPage
-                onBackToHome={() => setActiveTab('home')}
+                onBackToHome={() => changeTab('home')}
                 initialOrderId={confirmedOrder?.orderId}
               />
             )}
 
             {activeTab === 'profile' && (
               <UserProfilePage
-                onBackToHome={() => setActiveTab('home')}
-                onNavigateToTrackOrder={(id) => {
-                  setActiveTab('track-order');
-                }}
+                onBackToHome={() => changeTab('home')}
+                onNavigateToTrackOrder={() => changeTab('track-order')}
               />
             )}
 
             {activeTab === 'product-detail' && detailProductPage && (
               <ProductDetailPage
                 product={detailProductPage}
-                onBack={() => setActiveTab('products')}
+                onBack={() => changeTab('products')}
                 onViewComboDetail={(c) => setSelectedCombo(c)}
               />
             )}
@@ -311,45 +358,50 @@ function AppContent() {
                 totalAmount={confirmedOrder.total}
                 customerName={confirmedOrder.customerName}
                 division={confirmedOrder.division}
-                onNavigateHome={() => setActiveTab('home')}
+                onNavigateHome={() => changeTab('home')}
               />
             )}
-          </>
+          </Suspense>
         )}
       </main>
 
-      {/* Product Detail Quick Modal */}
-      <ProductDetailModal
-        product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
-        onAddToCart={(product, variant, qty) => addToCart(product, variant, qty)}
-      />
+      {/* Lazy Overlays */}
+      <Suspense fallback={null}>
+        {selectedProduct && (
+          <ProductDetailModal
+            product={selectedProduct}
+            onClose={() => setSelectedProduct(null)}
+            onAddToCart={(product, variant, qty) => addToCart(product, variant, qty)}
+          />
+        )}
 
-      {/* Combo Detail Modal */}
-      <ComboDetailModal
-        combo={selectedCombo}
-        onClose={() => setSelectedCombo(null)}
-        onAddComboToCart={addComboToCart}
-      />
+        {selectedCombo && (
+          <ComboDetailModal
+            combo={selectedCombo}
+            onClose={() => setSelectedCombo(null)}
+            onAddComboToCart={addComboToCart}
+          />
+        )}
 
-      {/* Cart Slide-over Drawer */}
-      <CartDrawer
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-        onNavigateToCheckout={() => {
-          setIsCartOpen(false);
-          if (!user) {
-            openAuthModal('signin');
-          } else {
-            setActiveTab('checkout');
-          }
-        }}
-      />
+        {isCartOpen && (
+          <CartDrawer
+            isOpen={isCartOpen}
+            onClose={() => setIsCartOpen(false)}
+            onNavigateToCheckout={() => {
+              setIsCartOpen(false);
+              if (!user) {
+                openAuthModal('signin');
+              } else {
+                changeTab('checkout');
+              }
+            }}
+          />
+        )}
 
-      {/* Global User Sign In / OTP Auth Modal */}
-      <AuthModal />
+        {isAuthModalOpen && <AuthModal />}
+      </Suspense>
 
-      {/* Modern Short Footer (Hidden in Admin Mode) */}
+      {/* Editorial Footer */}
       {!isAdminMode && <Footer onNavigateToCatalog={handleNavigateToCatalog} />}
     </div>
   );
@@ -357,8 +409,10 @@ function AppContent() {
 
 export default function App() {
   return (
-    <CartProvider>
-      <AppContent />
-    </CartProvider>
+    <LazyMotion features={domAnimation}>
+      <CartProvider>
+        <AppContent />
+      </CartProvider>
+    </LazyMotion>
   );
 }

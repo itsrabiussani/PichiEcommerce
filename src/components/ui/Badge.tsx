@@ -2,31 +2,36 @@ import React from 'react';
 
 interface BadgeProps {
   children: React.ReactNode;
-  variant?: 'neon' | 'pink' | 'cyan' | 'emerald' | 'amber';
+  variant?: 'neutral' | 'crimson' | 'gold' | 'emerald' | 'amber' | 'neon' | 'pink' | 'cyan';
   icon?: React.ReactNode;
   pulse?: boolean;
+  className?: string;
 }
 
 export const Badge: React.FC<BadgeProps> = ({
   children,
-  variant = 'neon',
+  variant = 'neutral',
   icon,
   pulse = false,
+  className = '',
 }) => {
   const variantStyles = {
-    neon: 'bg-gradient-to-r from-pink-500 to-purple-600 text-white border-pink-400/30',
-    pink: 'bg-pink-500/10 text-pink-400 border-pink-500/30',
-    cyan: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30',
-    emerald: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
-    amber: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
+    neutral: 'bg-[#F3EFE8] text-[#4A4742] border-[#1A1A1A]/10',
+    crimson: 'bg-[#9E2A2B]/10 text-[#9E2A2B] border-[#9E2A2B]/20',
+    gold: 'bg-[#B58938]/12 text-[#8A6420] border-[#B58938]/30',
+    emerald: 'bg-[#1F6F50]/10 text-[#1F6F50] border-[#1F6F50]/20',
+    amber: 'bg-[#9A5B13]/10 text-[#9A5B13] border-[#9A5B13]/20',
+    neon: 'bg-[#1A1A1A] text-[#FAF8F5] border-[#1A1A1A]',
+    pink: 'bg-[#9E2A2B]/10 text-[#9E2A2B] border-[#9E2A2B]/20',
+    cyan: 'bg-[#F3EFE8] text-[#4A4742] border-[#1A1A1A]/15',
   };
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black tracking-wider border shadow-md ${variantStyles[variant]}`}
+      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide border ${variantStyles[variant]} ${className}`}
     >
-      {pulse && <span className="w-1.5 h-1.5 rounded-full bg-cyan-300 animate-ping" />}
-      {icon && <span className="shrink-0">{icon}</span>}
+      {pulse && <span className="w-1.5 h-1.5 rounded-full bg-[#9E2A2B]" aria-hidden="true" />}
+      {icon && <span className="shrink-0" aria-hidden="true">{icon}</span>}
       <span>{children}</span>
     </span>
   );

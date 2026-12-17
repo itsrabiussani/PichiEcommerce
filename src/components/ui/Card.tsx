@@ -1,7 +1,6 @@
 import React from 'react';
-import { motion, HTMLMotionProps } from 'framer-motion';
 
-interface CardProps extends HTMLMotionProps<'div'> {
+interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   glass?: boolean;
   hoverEffect?: boolean;
@@ -15,17 +14,13 @@ export const Card: React.FC<CardProps> = ({
   ...props
 }) => {
   return (
-    <motion.div
-      whileHover={hoverEffect ? { y: -4 } : undefined}
-      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-      className={`rounded-3xl border transition-colors duration-300 ${
-        glass
-          ? 'bg-slate-900/80 backdrop-blur-md border-slate-800 hover:border-purple-500/40 shadow-xl'
-          : 'bg-slate-900 border-slate-800'
-      } ${className}`}
+    <div
+      className={`rounded-2xl border border-[#1A1A1A]/10 transition-[border-color,box-shadow,transform] duration-200 ${
+        glass ? 'bg-white' : 'bg-[#F3EFE8]'
+      } ${hoverEffect ? 'hover:-translate-y-0.5 hover:border-[#1A1A1A]/20 hover:shadow-[0_12px_28px_-12px_rgba(26,26,26,0.12)]' : ''} ${className}`}
       {...props}
     >
       {children}
-    </motion.div>
+    </div>
   );
 };

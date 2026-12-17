@@ -1,97 +1,90 @@
 @import "tailwindcss";
 
+@theme {
+  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root {
+  --bg-ground: #FAF8F5;
+  --bg-surface: #FFFFFF;
+  --bg-linen: #F3EFE8;
+  --bg-sand: #EAE4DA;
+  --ink-primary: #1A1A1A;
+  --ink-secondary: #4A4742;
+  --ink-muted: #767168;
+  --border-hairline: rgba(26, 26, 26, 0.10);
+  --border-strong: rgba(26, 26, 26, 0.22);
+  --accent-crimson: #9E2A2B;
+  --accent-crimson-hover: #822021;
+  --accent-gold: #B58938;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @layer base {
+  html {
+    background-color: var(--bg-ground);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
   body {
-    background-color: #050811;
-    color: #f1f5f9;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-ground);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, .font-editorial {
+    font-family: var(--font-serif);
   }
 }
 
-/* Futuristic Neon & Glass Utility Classes */
-.glow-cyan {
-  box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.4);
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-.glow-purple {
-  box-shadow: 0 0 30px -5px rgba(168, 85, 247, 0.4);
+.editorial-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  transition: border-color 220ms var(--ease-editorial), transform 220ms var(--ease-editorial), box-shadow 220ms var(--ease-editorial);
 }
 
-.glow-magenta {
-  box-shadow: 0 0 30px -5px rgba(236, 72, 153, 0.4);
+.editorial-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 12px 28px -12px rgba(26, 26, 26, 0.12);
 }
 
-.text-gradient-neon {
-  background: linear-gradient(135deg, #22d3ee 0%, #c084fc 50%, #f472b6 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-.text-gradient-cyan-purple {
-  background: linear-gradient(135deg, #06b6d4 0%, #a855f7 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.bg-glass {
-  background: rgba(15, 23, 42, 0.65);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.bg-glass-card {
-  background: rgba(15, 23, 42, 0.5);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(147, 51, 234, 0.15);
-}
-
-.bg-glass-card:hover {
-  border-color: rgba(6, 182, 212, 0.4);
-  box-shadow: 0 10px 30px -10px rgba(6, 182, 212, 0.2);
-}
-
-/* Animated Gradient Border Keyframes */
-@keyframes animatedBorderCycle {
-  0% {
-    border-color: rgba(236, 72, 153, 0.8);
-    box-shadow: 0 0 20px rgba(236, 72, 153, 0.35);
-  }
-  33% {
-    border-color: rgba(168, 85, 247, 0.85);
-    box-shadow: 0 0 25px rgba(168, 85, 247, 0.45);
-  }
-  66% {
-    border-color: rgba(6, 182, 212, 0.85);
-    box-shadow: 0 0 25px rgba(6, 182, 212, 0.45);
-  }
-  100% {
-    border-color: rgba(236, 72, 153, 0.8);
-    box-shadow: 0 0 20px rgba(236, 72, 153, 0.35);
-  }
-}
-
-.animated-border-hover {
-  transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.3s ease;
-}
-
-.animated-border-hover:hover {
-  animation: animatedBorderCycle 3s infinite ease-in-out !important;
-}
-
-/* Custom scrollbars */
+/* Subtle custom scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #090d16;
+  background: #F3EFE8;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #C9C1B4;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #ec4899;
+  background: #9E2A2B;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

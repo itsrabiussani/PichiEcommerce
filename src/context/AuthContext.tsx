@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { validateBDPhone } from '../constants/bangladeshData';
+import { addAdminNotification } from '../lib/notificationStore';
 
 export interface UserProfile {
   id: string;
@@ -131,16 +132,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // Trigger Realtime Admin Notification
     try {
-      import('../lib/notificationStore').then(({ addAdminNotification }) => {
-        addAdminNotification({
-          type: 'signup',
-          title: '👤 New Customer Registered',
-          message: `${data.name} (${data.email}) created a new account from ${data.division || 'Dhaka'}`,
-          user_name: data.name,
-          user_email: data.email,
-          link_tab: 'users',
-          target_id: newUser.id,
-        });
+      addAdminNotification({
+        type: 'signup',
+        title: 'New Customer Registered',
+        message: `${data.name} (${data.email}) created a new account from ${data.division || 'Dhaka'}`,
+        user_name: data.name,
+        user_email: data.email,
+        link_tab: 'users',
+        target_id: newUser.id,
       });
     } catch (e) { }
 
