@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Flame, Percent, Sparkles, Save, Trash2, Plus, Edit3, X, Tag, Image as ImageIcon } from 'lucide-react';
+import { Flame, Trash2, Plus, Edit3, X, Image as ImageIcon, CheckCircle2 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { I18N } from '../../constants/i18n';
+import { optimizeImageUrl } from '../../lib/image';
 
 export interface ClearanceAdminItem {
   id: string;
@@ -54,17 +55,9 @@ export const AdminClearancePage: React.FC = () => {
   });
 
   const [toastMsg, setToastMsg] = useState<string | null>(null);
-
-  // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<ClearanceAdminItem | null>(null);
-  const [formData, setFormData] = useState<{
-    name: string;
-    originalPrice: number;
-    discountPercent: number;
-    stockRemaining: number;
-    imageUrl: string;
-  }>({
+  const [formData, setFormData] = useState({
     name: '',
     originalPrice: 3000,
     discountPercent: 50,
@@ -72,18 +65,13 @@ export const AdminClearancePage: React.FC = () => {
     imageUrl: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=800&q=80',
   });
 
-  // Image Upload File Handler
   const handleImageFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     const reader = new FileReader();
     reader.onloadend = () => {
       if (reader.result) {
-        setFormData((prev) => ({
-          ...prev,
-          imageUrl: reader.result as string,
-        }));
+        setFormData((prev) => ({ ...prev, imageUrl: reader.result as string }));
       }
     };
     reader.readAsDataURL(file);
@@ -93,12 +81,16 @@ export const AdminClearancePage: React.FC = () => {
     e.preventDefault();
     if (!formData.name.trim()) return;
 
-    const clearancePrice = Math.round(formData.originalPrice * (1 - formData.discountPercent / 100));
+    const clearancePrice = Math.round(
+      formData.originalPrice * (1 - formData.discountPercent / 100)
+    );
 
     let updated: ClearanceAdminItem[];
     if (editingItem) {
-      updated = items.map((i) => (i.id === editingItem.id ? { ...i, ...formData, clearancePrice } : i));
-      setToastMsg(`Updated Clearance item: ${formData.name}!`);
+      updated = items.map((i) =>
+        i.id === editingItem.id ? { ...i, ...formData, clearancePrice } : i
+      );
+      setToastMsg(`Updated clearance item: ${formData.name}`);
     } else {
       const newItem: ClearanceAdminItem = {
         id: `clr-${Date.now()}`,
@@ -106,7 +98,7 @@ export const AdminClearancePage: React.FC = () => {
         clearancePrice,
       };
       updated = [newItem, ...items];
-      setToastMsg(`Added new Clearance item: ${newItem.name}!`);
+      setToastMsg(`Added clearance item: ${newItem.name}`);
     }
 
     setItems(updated);
@@ -120,33 +112,35 @@ export const AdminClearancePage: React.FC = () => {
       const updated = items.filter((i) => i.id !== id);
       setItems(updated);
       localStorage.setItem('pichipie_admin_clearance', JSON.stringify(updated));
-      setToastMsg(`Removed ${name}.`);
+      setToastMsg(`Removed ${name}`);
       setTimeout(() => setToastMsg(null), 3000);
     }
   };
 
   return (
-    <div className="space-y-8">
-      
+    <div className="space-y-6">
       {toastMsg && (
-        <div className="fixed bottom-6 right-6 z-50 bg-gradient-to-r from-rose-950 via-slate-900 to-purple-950 border border-rose-500/50 p-4 rounded-2xl shadow-2xl flex items-center gap-3 text-xs font-bold text-rose-300 animate-bounce">
-          <Sparkles className="w-5 h-5 text-rose-400" />
+        <div className="fixed bottom-6 right-6 z-50 bg-[#1A1A1A] text-[#FAF8F5] px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 text-xs font-medium">
+          <CheckCircle2 className="w-4 h-4 text-[#E7C679]" />
           <span>{toastMsg}</span>
         </div>
       )}
 
-      {/* HEADER BAR */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 bg-slate-900/90 rounded-3xl border border-rose-500/30 shadow-xl animated-border-hover">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 bg-white rounded-2xl border border-[#1A1A1A]/10">
         <div>
           <div className="flex items-center gap-2">
-            <Flame className="w-5 h-5 text-rose-400" />
-            <h2 className="text-xl font-black text-white">Clearance Blowout Inventory ({items.length})</h2>
+            <Flame className="w-5 h-5 text-[#9E2A2B]" aria-hidden="true" />
+            <h2 className="font-serif text-xl font-semibold text-[#1A1A1A] tabular-nums">
+              Clearance Inventory ({items.length})
+            </h2>
           </div>
-          <p className="text-xs text-slate-400 mt-0.5">Manage 50%-70% OFF clearance stock items for the separate website clearance section</p>
+          <p className="text-xs text-[#767168] mt-0.5">
+            Manage seasonal clearance items and markdown percentages
+          </p>
         </div>
 
         <Button
-          variant="neon"
+          variant="primary"
           size="md"
           onClick={() => {
             setEditingItem(null);
@@ -159,63 +153,68 @@ export const AdminClearancePage: React.FC = () => {
             });
             setIsModalOpen(true);
           }}
-          className="shadow-xl cursor-pointer font-black"
+          icon={<Plus className="w-4 h-4" />}
         >
-          <Plus className="w-4 h-4 text-slate-950" />
-          <span>Add Clearance Item</span>
+          Add Clearance Item
         </Button>
       </div>
 
-      {/* TABLE */}
-      <div className="bg-slate-900/90 rounded-3xl border border-slate-800 overflow-hidden shadow-xl">
+      <div className="bg-white rounded-2xl border border-[#1A1A1A]/10 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
             <thead>
-              <tr className="border-b border-slate-800 bg-slate-950 text-slate-400 font-bold uppercase tracking-wider">
-                <th className="p-4">Item Details</th>
+              <tr className="border-b border-[#1A1A1A]/10 bg-[#FAF8F5] text-[#767168] font-semibold">
+                <th className="p-4">Item</th>
                 <th className="p-4">Original Price</th>
-                <th className="p-4">Clearance Discount %</th>
-                <th className="p-4">Clearance BDT Price</th>
-                <th className="p-4">Stock Remaining</th>
+                <th className="p-4">Discount</th>
+                <th className="p-4">Clearance Price</th>
+                <th className="p-4">Stock</th>
                 <th className="p-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-[#1A1A1A]/8">
               {items.map((item) => (
-                <tr key={item.id} className="hover:bg-slate-800/40 transition-colors">
+                <tr key={item.id} className="hover:bg-[#FAF8F5] transition-colors">
                   <td className="p-4">
                     <div className="flex items-center gap-3">
                       <img
-                        src={item.imageUrl}
+                        src={optimizeImageUrl(item.imageUrl, 120, 75)}
                         alt={item.name}
-                        className="w-11 h-11 rounded-xl object-cover border border-slate-800 shrink-0"
+                        className="w-11 h-11 rounded-lg object-cover bg-[#F3EFE8] shrink-0"
                       />
-                      <span className="font-bold text-white text-sm line-clamp-1">{item.name}</span>
+                      <span className="font-semibold text-[#1A1A1A] line-clamp-1">
+                        {item.name}
+                      </span>
                     </div>
                   </td>
 
-                  <td className="p-4 font-bold text-slate-400 line-through">
+                  <td className="p-4 text-[#767168] line-through tabular-nums">
                     {I18N.formatBDT(item.originalPrice)}
                   </td>
 
-                  <td className="p-4">
-                    <span className="px-3 py-1 bg-rose-500/20 text-rose-300 border border-rose-500/40 rounded-full font-black text-xs">
-                      💥 {item.discountPercent}% OFF
+                  <td className="p-4 tabular-nums">
+                    <span className="px-2.5 py-1 bg-[#9E2A2B]/10 text-[#9E2A2B] border border-[#9E2A2B]/20 rounded-full font-semibold text-[11px]">
+                      {item.discountPercent}% OFF
                     </span>
                   </td>
 
-                  <td className="p-4 font-black text-white text-sm text-gradient-neon">
+                  <td className="p-4 font-semibold text-[#1A1A1A] tabular-nums">
                     {I18N.formatBDT(item.clearancePrice)}
                   </td>
 
-                  <td className="p-4">
-                    <span className={`font-bold ${item.stockRemaining < 10 ? 'text-amber-400 font-black animate-pulse' : 'text-slate-300'}`}>
-                      {item.stockRemaining} units left
+                  <td className="p-4 tabular-nums">
+                    <span
+                      className={`font-medium ${
+                        item.stockRemaining < 10 ? 'text-[#9E2A2B] font-semibold' : 'text-[#4A4742]'
+                      }`}
+                    >
+                      {item.stockRemaining} left
                     </span>
                   </td>
 
                   <td className="p-4 text-right space-x-2">
                     <button
+                      type="button"
                       onClick={() => {
                         setEditingItem(item);
                         setFormData({
@@ -227,14 +226,15 @@ export const AdminClearancePage: React.FC = () => {
                         });
                         setIsModalOpen(true);
                       }}
-                      className="p-2 text-cyan-400 hover:text-white bg-slate-950 hover:bg-slate-800 rounded-xl border border-slate-800 transition-all cursor-pointer animated-border-hover"
+                      className="p-2 text-[#4A4742] hover:text-[#1A1A1A] bg-[#FAF8F5] hover:bg-[#F3EFE8] rounded-lg border border-[#1A1A1A]/10 transition-colors cursor-pointer"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => handleDeleteItem(item.id, item.name)}
-                      className="p-2 text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 rounded-xl border border-rose-500/30 transition-all cursor-pointer animated-border-hover"
+                      className="p-2 text-[#767168] hover:text-[#B91C1C] bg-[#FAF8F5] hover:bg-[#FEF2F2] rounded-lg border border-[#1A1A1A]/10 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -246,74 +246,84 @@ export const AdminClearancePage: React.FC = () => {
         </div>
       </div>
 
-      {/* MODAL */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
-          <div className="relative w-full max-w-lg bg-slate-900 border border-rose-500/30 rounded-3xl shadow-2xl p-6 sm:p-8 space-y-6">
-            
+        <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-[#1A1A1A]/45">
+          <div className="relative w-full max-w-lg bg-white border border-[#1A1A1A]/15 rounded-2xl shadow-2xl p-6 sm:p-8 space-y-6">
             <button
+              type="button"
               onClick={() => setIsModalOpen(false)}
-              className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition-colors cursor-pointer"
+              className="absolute top-4 right-4 p-2 text-[#767168] hover:text-[#1A1A1A] rounded-lg cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="space-y-1">
-              <h3 className="text-xl font-black text-white">
-                {editingItem ? `Edit Clearance Item: ${editingItem.name}` : 'Add New Clearance Item'}
+              <h3 className="font-serif text-xl font-semibold text-[#1A1A1A]">
+                {editingItem ? `Edit: ${editingItem.name}` : 'Add Clearance Item'}
               </h3>
-              <p className="text-xs text-slate-400">Configure clearance price, discount %, and remaining stock</p>
+              <p className="text-xs text-[#767168]">
+                Configure clearance discount and remaining stock
+              </p>
             </div>
 
             <form onSubmit={handleSaveModal} className="space-y-4">
               <div>
-                <label className="text-xs font-bold text-slate-300 block mb-1">Product Name *</label>
+                <label className="text-xs font-medium text-[#1A1A1A] block mb-1">
+                  Product Name
+                </label>
                 <input
                   type="text"
-                  placeholder="e.g. Silk Blend Kurti"
+                  placeholder="Silk Blend Kurti"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-rose-500 font-bold"
+                  className="w-full bg-[#FAF8F5] border border-[#1A1A1A]/15 rounded-xl px-4 py-2.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#9E2A2B]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-slate-300 block mb-1">Original Price (BDT) *</label>
+                  <label className="text-xs font-medium text-[#1A1A1A] block mb-1">
+                    Original Price (BDT)
+                  </label>
                   <input
                     type="number"
                     value={formData.originalPrice}
-                    onChange={(e) => setFormData({ ...formData, originalPrice: Number(e.target.value) })}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-rose-500 font-bold"
+                    onChange={(e) =>
+                      setFormData({ ...formData, originalPrice: Number(e.target.value) })
+                    }
+                    className="w-full bg-[#FAF8F5] border border-[#1A1A1A]/15 rounded-xl px-4 py-2.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#9E2A2B] tabular-nums"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-300 block mb-1">Clearance Discount % *</label>
+                  <label className="text-xs font-medium text-[#1A1A1A] block mb-1">
+                    Discount %
+                  </label>
                   <input
                     type="number"
                     min="1"
                     max="95"
                     value={formData.discountPercent}
-                    onChange={(e) => setFormData({ ...formData, discountPercent: Number(e.target.value) })}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-2.5 text-xs text-rose-300 font-black focus:outline-none focus:border-rose-500"
+                    onChange={(e) =>
+                      setFormData({ ...formData, discountPercent: Number(e.target.value) })
+                    }
+                    className="w-full bg-[#FAF8F5] border border-[#1A1A1A]/15 rounded-xl px-4 py-2.5 text-xs text-[#9E2A2B] font-semibold focus:outline-none focus:border-[#9E2A2B] tabular-nums"
                   />
                 </div>
               </div>
 
-              {/* Real Image File Upload Dropzone */}
               <div>
-                <label className="text-xs font-bold text-slate-300 block mb-1">Clearance Item Image Asset</label>
+                <label className="text-xs font-medium text-[#1A1A1A] block mb-1">Image</label>
                 <div className="flex items-center gap-3">
                   <img
-                    src={formData.imageUrl}
+                    src={optimizeImageUrl(formData.imageUrl, 120, 75)}
                     alt="Preview"
-                    className="w-12 h-12 rounded-xl object-cover border border-slate-800 bg-slate-950 shrink-0"
+                    className="w-12 h-12 rounded-lg object-cover border border-[#1A1A1A]/10 bg-[#F3EFE8] shrink-0"
                   />
-                  <div className="flex-1 space-y-1">
-                    <label className="px-3 py-1.5 bg-slate-950 hover:bg-slate-800 border border-slate-800 text-rose-300 hover:text-white rounded-xl font-bold text-xs cursor-pointer inline-flex items-center gap-1.5 transition-all">
-                      <ImageIcon className="w-3.5 h-3.5 text-rose-400" />
-                      <span>Upload Image File 📁</span>
+                  <div className="flex-1 space-y-1.5">
+                    <label className="px-3 py-1.5 bg-[#F3EFE8] hover:bg-[#EAE4DA] border border-[#1A1A1A]/12 text-[#1A1A1A] rounded-lg font-medium text-xs cursor-pointer inline-flex items-center gap-1.5">
+                      <ImageIcon className="w-3.5 h-3.5 text-[#9E2A2B]" />
+                      <span>Upload File</span>
                       <input
                         type="file"
                         accept="image/*"
@@ -326,19 +336,23 @@ export const AdminClearancePage: React.FC = () => {
                       placeholder="Or paste image URL"
                       value={formData.imageUrl}
                       onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1 text-xs text-white focus:outline-none focus:border-rose-500"
+                      className="w-full bg-[#FAF8F5] border border-[#1A1A1A]/15 rounded-lg px-3 py-1.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#9E2A2B]"
                     />
                   </div>
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-300 block mb-1">Stock Remaining *</label>
+                <label className="text-xs font-medium text-[#1A1A1A] block mb-1">
+                  Stock Remaining
+                </label>
                 <input
                   type="number"
                   value={formData.stockRemaining}
-                  onChange={(e) => setFormData({ ...formData, stockRemaining: Number(e.target.value) })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-rose-500 font-bold"
+                  onChange={(e) =>
+                    setFormData({ ...formData, stockRemaining: Number(e.target.value) })
+                  }
+                  className="w-full bg-[#FAF8F5] border border-[#1A1A1A]/15 rounded-xl px-4 py-2.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#9E2A2B] tabular-nums"
                 />
               </div>
 
@@ -346,16 +360,14 @@ export const AdminClearancePage: React.FC = () => {
                 <Button variant="secondary" size="sm" onClick={() => setIsModalOpen(false)}>
                   Cancel
                 </Button>
-                <Button variant="neon" size="sm" type="submit" className="font-black">
-                  Save Clearance Item
+                <Button variant="primary" size="sm" type="submit">
+                  Save Item
                 </Button>
               </div>
             </form>
-
           </div>
         </div>
       )}
-
     </div>
   );
 };

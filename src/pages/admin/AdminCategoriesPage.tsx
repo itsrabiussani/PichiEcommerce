@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Category } from '../../types/database';
 import { fetchCategories } from '../../lib/supabase';
 import { Plus, Edit2, Trash2, Tag, Layers, X } from 'lucide-react';
+import { Button } from '../../components/ui/Button';
 
 export const AdminCategoriesPage: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -44,64 +45,76 @@ export const AdminCategoriesPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 bg-white rounded-2xl border border-[#1A1A1A]/10">
         <div>
-          <h2 className="text-2xl font-black text-white">Categories Management</h2>
-          <p className="text-xs text-slate-400 mt-0.5">Manage parent categories and subcategory relationships</p>
+          <h2 className="font-serif text-2xl font-semibold text-[#1A1A1A]">
+            Categories Management
+          </h2>
+          <p className="text-xs text-[#767168] mt-0.5">
+            Manage parent departments and subcategory relationships
+          </p>
         </div>
-        <button
+        <Button
+          variant="primary"
+          size="md"
           onClick={() => setIsModalOpen(true)}
-          className="px-4 py-2.5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-extrabold rounded-xl text-xs flex items-center gap-1.5 shadow-lg shadow-purple-600/30"
+          icon={<Plus className="w-4 h-4" />}
         >
-          <Plus className="w-4 h-4" /> Add Category
-        </button>
+          Add Category
+        </Button>
       </div>
 
-      <div className="bg-slate-900/80 rounded-3xl border border-slate-800 overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#1A1A1A]/10 overflow-hidden">
         {loading ? (
-          <div className="h-64 bg-slate-950 animate-pulse" />
+          <div className="h-64 bg-[#F3EFE8]" />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-950 text-slate-400 font-bold border-b border-slate-800">
+              <thead className="bg-[#FAF8F5] text-[#767168] font-semibold border-b border-[#1A1A1A]/10">
                 <tr>
                   <th className="p-4">Category Name</th>
                   <th className="p-4">Slug</th>
                   <th className="p-4">Type</th>
-                  <th className="p-4">Parent Category</th>
+                  <th className="p-4">Parent Department</th>
                   <th className="p-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 text-slate-300">
+              <tbody className="divide-y divide-[#1A1A1A]/8 text-[#4A4742]">
                 {categories.map((cat) => {
                   const isParent = cat.parent_category === null;
                   const parentObj = categories.find((c) => c.id === cat.parent_category);
                   return (
-                    <tr key={cat.id} className="hover:bg-slate-950/40 transition-colors">
-                      <td className="p-4 font-extrabold text-white flex items-center gap-2">
-                        <Tag className="w-4 h-4 text-pink-400" />
+                    <tr key={cat.id} className="hover:bg-[#FAF8F5] transition-colors">
+                      <td className="p-4 font-semibold text-[#1A1A1A] flex items-center gap-2">
+                        <Tag className="w-4 h-4 text-[#9E2A2B]" aria-hidden="true" />
                         <span>{cat.name}</span>
                       </td>
-                      <td className="p-4 font-mono text-cyan-400">{cat.slug}</td>
+                      <td className="p-4 font-mono text-[#4A4742]">{cat.slug}</td>
                       <td className="p-4">
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
                             isParent
-                              ? 'bg-purple-500/10 text-purple-400 border border-purple-500/30'
-                              : 'bg-slate-800 text-slate-400'
+                              ? 'bg-[#9E2A2B]/10 text-[#9E2A2B] border-[#9E2A2B]/20'
+                              : 'bg-[#F3EFE8] text-[#4A4742] border-[#1A1A1A]/10'
                           }`}
                         >
-                          {isParent ? 'Parent Category' : 'Subcategory'}
+                          {isParent ? 'Department' : 'Subcategory'}
                         </span>
                       </td>
-                      <td className="p-4 text-slate-400">
-                        {parentObj ? parentObj.name : '—'}
-                      </td>
+                      <td className="p-4 text-[#767168]">{parentObj ? parentObj.name : '—'}</td>
                       <td className="p-4 text-right space-x-2">
-                        <button className="p-2 text-slate-400 hover:text-white bg-slate-950 hover:bg-slate-800 rounded-lg border border-slate-800 transition-all">
+                        <button
+                          type="button"
+                          aria-label={`Edit ${cat.name}`}
+                          className="p-2 text-[#4A4742] hover:text-[#1A1A1A] bg-[#FAF8F5] hover:bg-[#F3EFE8] rounded-lg border border-[#1A1A1A]/10 transition-colors cursor-pointer"
+                        >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
-                        <button className="p-2 text-slate-400 hover:text-rose-400 bg-slate-950 hover:bg-slate-800 rounded-lg border border-slate-800 transition-all">
+                        <button
+                          type="button"
+                          aria-label={`Delete ${cat.name}`}
+                          className="p-2 text-[#767168] hover:text-[#B91C1C] bg-[#FAF8F5] hover:bg-[#FEF2F2] rounded-lg border border-[#1A1A1A]/10 transition-colors cursor-pointer"
+                        >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </td>
@@ -114,53 +127,56 @@ export const AdminCategoriesPage: React.FC = () => {
         )}
       </div>
 
-      {/* Add Category Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-          <div className="relative w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-              <h3 className="text-lg font-black text-white flex items-center gap-2">
-                <Layers className="w-5 h-5 text-pink-400" /> Add Category
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1A1A1A]/45">
+          <div className="relative w-full max-w-md bg-white border border-[#1A1A1A]/15 rounded-2xl p-6 shadow-2xl space-y-6">
+            <div className="flex items-center justify-between border-b border-[#1A1A1A]/10 pb-4">
+              <h3 className="font-serif text-lg font-semibold text-[#1A1A1A] flex items-center gap-2">
+                <Layers className="w-4 h-4 text-[#9E2A2B]" /> Add Category
               </h3>
-              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-white">
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="text-[#767168] hover:text-[#1A1A1A] cursor-pointer"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleSaveCategory} className="space-y-4 text-xs">
               <div>
-                <label className="font-bold text-slate-300 block mb-1">Category Name *</label>
+                <label className="font-medium text-[#1A1A1A] block mb-1">Category Name</label>
                 <input
                   required
                   type="text"
                   placeholder="e.g. Saree or Women's Clothing"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-purple-500"
+                  className="w-full bg-[#FAF8F5] border border-[#1A1A1A]/15 rounded-xl px-3.5 py-2.5 text-[#1A1A1A] focus:outline-none focus:border-[#9E2A2B]"
                 />
               </div>
 
               <div>
-                <label className="font-bold text-slate-300 block mb-1">Slug</label>
+                <label className="font-medium text-[#1A1A1A] block mb-1">Slug</label>
                 <input
                   type="text"
                   placeholder="e.g. saree"
                   value={formData.slug}
                   onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-purple-500"
+                  className="w-full bg-[#FAF8F5] border border-[#1A1A1A]/15 rounded-xl px-3.5 py-2.5 text-[#1A1A1A] focus:outline-none focus:border-[#9E2A2B] font-mono"
                 />
               </div>
 
               <div>
-                <label className="font-bold text-slate-300 block mb-1">Parent Category</label>
+                <label className="font-medium text-[#1A1A1A] block mb-1">Parent Department</label>
                 <select
                   value={formData.parent_category}
                   onChange={(e) => setFormData({ ...formData, parent_category: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-purple-500 cursor-pointer"
+                  className="w-full bg-[#FAF8F5] border border-[#1A1A1A]/15 rounded-xl px-3 py-2.5 text-[#1A1A1A] focus:outline-none focus:border-[#9E2A2B] cursor-pointer"
                 >
-                  <option value="" className="bg-slate-900">None (Top-Level Parent Category)</option>
+                  <option value="">None (Top-Level Department)</option>
                   {parentCategories.map((cat) => (
-                    <option key={cat.id} value={cat.id} className="bg-slate-900">
+                    <option key={cat.id} value={cat.id}>
                       Parent: {cat.name}
                     </option>
                   ))}
@@ -168,30 +184,23 @@ export const AdminCategoriesPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="font-bold text-slate-300 block mb-1">Image URL</label>
+                <label className="font-medium text-[#1A1A1A] block mb-1">Image URL</label>
                 <input
                   type="url"
                   placeholder="https://images.unsplash.com/..."
                   value={formData.image_url}
                   onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-purple-500"
+                  className="w-full bg-[#FAF8F5] border border-[#1A1A1A]/15 rounded-xl px-3.5 py-2.5 text-[#1A1A1A] focus:outline-none focus:border-[#9E2A2B]"
                 />
               </div>
 
-              <div className="pt-4 border-t border-slate-800 flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 bg-slate-950 hover:bg-slate-800 text-slate-300 rounded-xl font-bold"
-                >
+              <div className="pt-4 border-t border-[#1A1A1A]/10 flex justify-end gap-3">
+                <Button variant="secondary" size="sm" onClick={() => setIsModalOpen(false)}>
                   Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-black shadow-lg"
-                >
+                </Button>
+                <Button variant="primary" size="sm" type="submit">
                   Save Category
-                </button>
+                </Button>
               </div>
             </form>
           </div>

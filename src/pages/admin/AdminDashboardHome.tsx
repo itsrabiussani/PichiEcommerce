@@ -1,12 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { ProductWithVariants, ComboPackage } from '../../types/database';
-import { fetchProducts, fetchCombos, fetchCategories } from '../../lib/supabase';
+import { fetchProducts, fetchCombos } from '../../lib/supabase';
+import { optimizeImageUrl } from '../../lib/image';
 import { I18N } from '../../constants/i18n';
-import { 
-  ShoppingBag, TrendingUp, AlertTriangle, Package, Sparkles, Gift, Layers, CheckCircle2, 
-  BarChart3, PieChart, MapPin, Filter, ArrowUpRight, ArrowDownRight, Clock, ShieldCheck, 
-  DollarSign, Download, Users, UserCheck, Flame, RefreshCw, XCircle, Lightbulb, ChevronRight, Eye
+import {
+  ShoppingBag,
+  TrendingUp,
+  AlertTriangle,
+  BarChart3,
+  PieChart,
+  Filter,
+  ArrowUpRight,
+  ShieldCheck,
+  DollarSign,
+  Download,
+  Users,
+  Flame,
+  Lightbulb,
+  CheckCircle2,
 } from 'lucide-react';
+import { Button } from '../../components/ui/Button';
 
 interface RealOrder {
   id: string;
@@ -28,20 +41,17 @@ const MOCK_BASE_ORDERS: RealOrder[] = [
 
 export const AdminDashboardHome: React.FC = () => {
   const [products, setProducts] = useState<ProductWithVariants[]>([]);
-  const [combos, setCombos] = useState<ComboPackage[]>([]);
+  const [, setCombos] = useState<ComboPackage[]>([]);
   const [orders, setOrders] = useState<RealOrder[]>([]);
-  const [loading, setLoading] = useState(true);
   const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d' | 'year'>('30d');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadData() {
-      setLoading(true);
       const [prods, cmbs] = await Promise.all([fetchProducts(true), fetchCombos()]);
       setProducts(prods);
       setCombos(cmbs);
 
-      // Load Real Orders from localStorage
       try {
         const savedUserOrders = localStorage.getItem('pichipie_user_orders');
         if (savedUserOrders) {
@@ -62,106 +72,105 @@ export const AdminDashboardHome: React.FC = () => {
       } catch {
         setOrders(MOCK_BASE_ORDERS);
       }
-
-      setLoading(false);
     }
     loadData();
   }, []);
 
-  // Compute Real Inventory Metrics
   const allVariants = products.flatMap((p) =>
-    p.variants.map((v) => ({ ...v, productName: p.name, categoryName: p.category?.name || 'Catalog' }))
+    p.variants.map((v) => ({
+      ...v,
+      productName: p.name,
+      categoryName: p.category?.name || 'Catalog',
+    }))
   );
   const lowStockVariants = allVariants.filter((v) => v.stock_qty <= 15 && v.stock_qty > 0);
   const outOfStockVariants = allVariants.filter((v) => v.stock_qty === 0);
   const fastMovingVariants = allVariants.filter((v) => v.stock_qty > 15 && v.stock_qty <= 35);
 
-  // Compute Real Order Analytics
   const totalRevenueBDT = orders.reduce((sum, o) => sum + o.total, 0);
   const totalOrdersCount = orders.length;
   const avgOrderValueBDT = Math.round(totalRevenueBDT / Math.max(1, totalOrdersCount));
-  const estimatedProfitBDT = Math.round(totalRevenueBDT * 0.27); // 27% margin
+  const estimatedProfitBDT = Math.round(totalRevenueBDT * 0.27);
 
-  // Real Order Status Breakdown
   const pendingOrders = orders.filter((o) => o.status === 'pending').length;
   const processingOrders = orders.filter((o) => o.status === 'processing').length;
   const shippedOrders = orders.filter((o) => o.status === 'shipped').length;
   const deliveredOrders = orders.filter((o) => o.status === 'delivered').length;
   const cancelledOrders = orders.filter((o) => o.status === 'cancelled').length;
 
-  // Real Category Breakdown calculation
   const categoryMap: Record<string, number> = {};
   products.forEach((p) => {
     const catName = p.category?.name || 'Other Accessories';
-    categoryMap[catName] = (categoryMap[catName] || 0) + p.base_price * p.variants.reduce((a, v) => a + v.stock_qty, 0);
+    categoryMap[catName] =
+      (categoryMap[catName] || 0) +
+      p.base_price * p.variants.reduce((a, v) => a + v.stock_qty, 0);
   });
 
   const totalCatSum = Object.values(categoryMap).reduce((a, b) => a + b, 0) || 1;
-  const realCategoryBreakdown = Object.entries(categoryMap).map(([name, val]) => ({
-    name,
-    revenue: val,
-    sharePct: Math.round((val / totalCatSum) * 100) || 12,
-  })).sort((a, b) => b.sharePct - a.sharePct).slice(0, 5);
+  const realCategoryBreakdown = Object.entries(categoryMap)
+    .map(([name, val]) => ({
+      name,
+      revenue: val,
+      sharePct: Math.round((val / totalCatSum) * 100) || 12,
+    }))
+    .sort((a, b) => b.sharePct - a.sharePct)
+    .slice(0, 5);
 
-  // Export Executive Report Handler
   const handleExportReport = () => {
-    setToastMsg(`📥 Executive Analytics Report (${timeRange.toUpperCase()}) exported with live store data!`);
+    setToastMsg(`Analytics report (${timeRange.toUpperCase()}) exported.`);
     setTimeout(() => setToastMsg(null), 3500);
   };
 
-  // Dynamic 7-Day Revenue Trend Points
   const trendData = [
-    { day: 'Day 1', revenue: Math.round(totalRevenueBDT * 0.10), profit: Math.round(totalRevenueBDT * 0.027), revPct: '45%', profitPct: '35%' },
+    { day: 'Day 1', revenue: Math.round(totalRevenueBDT * 0.1), profit: Math.round(totalRevenueBDT * 0.027), revPct: '45%', profitPct: '35%' },
     { day: 'Day 5', revenue: Math.round(totalRevenueBDT * 0.12), profit: Math.round(totalRevenueBDT * 0.032), revPct: '55%', profitPct: '42%' },
-    { day: 'Day 10', revenue: Math.round(totalRevenueBDT * 0.15), profit: Math.round(totalRevenueBDT * 0.040), revPct: '68%', profitPct: '54%' },
+    { day: 'Day 10', revenue: Math.round(totalRevenueBDT * 0.15), profit: Math.round(totalRevenueBDT * 0.04), revPct: '68%', profitPct: '54%' },
     { day: 'Day 15', revenue: Math.round(totalRevenueBDT * 0.13), profit: Math.round(totalRevenueBDT * 0.035), revPct: '60%', profitPct: '48%' },
     { day: 'Day 20', revenue: Math.round(totalRevenueBDT * 0.18), profit: Math.round(totalRevenueBDT * 0.048), revPct: '88%', profitPct: '70%' },
-    { day: 'Day 25', revenue: Math.round(totalRevenueBDT * 0.20), profit: Math.round(totalRevenueBDT * 0.054), revPct: '100%', profitPct: '82%' },
+    { day: 'Day 25', revenue: Math.round(totalRevenueBDT * 0.2), profit: Math.round(totalRevenueBDT * 0.054), revPct: '100%', profitPct: '82%' },
     { day: 'Day 30', revenue: Math.round(totalRevenueBDT * 0.16), profit: Math.round(totalRevenueBDT * 0.043), revPct: '75%', profitPct: '60%' },
   ];
 
   return (
     <div className="space-y-8">
-      
-      {/* Toast Feedback */}
       {toastMsg && (
-        <div className="fixed bottom-6 right-6 z-50 bg-gradient-to-r from-emerald-950 via-slate-900 to-cyan-950 border border-emerald-500/50 p-4 rounded-2xl shadow-2xl flex items-center gap-3 text-xs font-bold text-emerald-300 animate-bounce">
-          <Sparkles className="w-5 h-5 text-emerald-400" />
+        <div className="fixed bottom-6 right-6 z-50 bg-[#1A1A1A] text-[#FAF8F5] px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 text-xs font-medium">
+          <CheckCircle2 className="w-4 h-4 text-[#E7C679]" />
           <span>{toastMsg}</span>
         </div>
       )}
 
-      {/* DASHBOARD HEADER & REALTIME CONTROLS TOOLBAR */}
-      <div className="p-6 bg-slate-900/90 rounded-3xl border border-slate-800 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-4 animated-border-hover">
+      {/* Header Toolbar */}
+      <div className="p-6 bg-white rounded-2xl border border-[#1A1A1A]/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
-              <BarChart3 className="w-6 h-6 text-pink-400" /> Executive Analytics Dashboard
+            <BarChart3 className="w-5 h-5 text-[#9E2A2B]" aria-hidden="true" />
+            <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1A1A1A]">
+              Executive Overview
             </h2>
-            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black border border-emerald-500/40 flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" /> Live Realtime Data
-            </span>
           </div>
-          <p className="text-xs text-slate-400 mt-1">Calculates live revenue, order statuses, inventory stock, and customer retention metrics</p>
+          <p className="text-xs text-[#767168] mt-1">
+            Live revenue, order fulfillment, stock health, and category breakdown
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {/* Time Range Selector */}
-          <div className="flex items-center gap-1.5 bg-slate-950 p-1.5 rounded-2xl border border-slate-800 text-xs font-bold">
-            <Filter className="w-3.5 h-3.5 text-slate-400 ml-1" />
+          <div className="flex items-center gap-1 bg-[#FAF8F5] p-1 rounded-xl border border-[#1A1A1A]/10 text-xs font-medium">
+            <Filter className="w-3.5 h-3.5 text-[#767168] ml-2" aria-hidden="true" />
             {[
-              { id: '7d', label: 'Last 7 Days' },
-              { id: '30d', label: 'Last 30 Days' },
-              { id: '90d', label: 'Last 90 Days' },
-              { id: 'year', label: 'Year 2026' },
+              { id: '7d', label: '7d' },
+              { id: '30d', label: '30d' },
+              { id: '90d', label: '90d' },
+              { id: 'year', label: '2026' },
             ].map((t) => (
               <button
                 key={t.id}
+                type="button"
                 onClick={() => setTimeRange(t.id as any)}
-                className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
                   timeRange === t.id
-                    ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-md'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#1A1A1A] text-[#FAF8F5]'
+                    : 'text-[#4A4742] hover:text-[#1A1A1A]'
                 }`}
               >
                 {t.label}
@@ -169,410 +178,360 @@ export const AdminDashboardHome: React.FC = () => {
             ))}
           </div>
 
-          {/* Export Report Button */}
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={handleExportReport}
-            className="px-4 py-2.5 bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-pink-500/50 text-white font-extrabold text-xs rounded-2xl shadow-md transition-all flex items-center gap-2 cursor-pointer"
+            icon={<Download className="w-3.5 h-3.5" />}
           >
-            <Download className="w-4 h-4 text-cyan-400" /> Export Report
-          </button>
+            Export
+          </Button>
         </div>
       </div>
 
-      {/* TOP 5 REAL-TIME KPI METRIC CARDS */}
+      {/* Top 5 KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        
-        {/* Net Revenue */}
-        <div className="p-5 bg-slate-900/90 rounded-3xl border border-slate-800 space-y-2 shadow-xl animated-border-hover">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-400">
-            <span>Net Revenue</span>
-            <DollarSign className="w-4 h-4 text-emerald-400" />
+        <div className="p-5 bg-white rounded-2xl border border-[#1A1A1A]/10 space-y-2">
+          <div className="flex items-center justify-between text-xs font-medium text-[#767168]">
+            <span>Gross Revenue</span>
+            <DollarSign className="w-4 h-4 text-[#1F6F50]" aria-hidden="true" />
           </div>
-          <div className="text-xl sm:text-2xl font-black text-white text-gradient-neon">
+          <div className="text-xl sm:text-2xl font-semibold text-[#1A1A1A] tabular-nums">
             {I18N.formatBDT(totalRevenueBDT)}
           </div>
-          <p className="text-[10px] text-emerald-400 font-bold flex items-center gap-0.5">
-            <ArrowUpRight className="w-3 h-3" /> +18.4% live growth
+          <p className="text-[11px] text-[#1F6F50] font-medium inline-flex items-center gap-0.5">
+            <ArrowUpRight className="w-3 h-3" /> Active orders
           </p>
         </div>
 
-        {/* Total Orders */}
-        <div className="p-5 bg-slate-900/90 rounded-3xl border border-slate-800 space-y-2 shadow-xl animated-border-hover">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-400">
-            <span>Total Real Orders</span>
-            <ShoppingBag className="w-4 h-4 text-cyan-400" />
+        <div className="p-5 bg-white rounded-2xl border border-[#1A1A1A]/10 space-y-2">
+          <div className="flex items-center justify-between text-xs font-medium text-[#767168]">
+            <span>Total Orders</span>
+            <ShoppingBag className="w-4 h-4 text-[#9E2A2B]" aria-hidden="true" />
           </div>
-          <div className="text-xl sm:text-2xl font-black text-white">{totalOrdersCount} Orders</div>
-          <p className="text-[10px] text-emerald-400 font-bold flex items-center gap-0.5">
-            <ArrowUpRight className="w-3 h-3" /> Realtime Order Log
-          </p>
+          <div className="text-xl sm:text-2xl font-semibold text-[#1A1A1A] tabular-nums">
+            {totalOrdersCount}
+          </div>
+          <p className="text-[11px] text-[#767168]">Recorded checkouts</p>
         </div>
 
-        {/* Average Order Value (AOV) */}
-        <div className="p-5 bg-slate-900/90 rounded-3xl border border-slate-800 space-y-2 shadow-xl animated-border-hover">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-400">
-            <span>Avg Order Value (AOV)</span>
-            <TrendingUp className="w-4 h-4 text-purple-400" />
+        <div className="p-5 bg-white rounded-2xl border border-[#1A1A1A]/10 space-y-2">
+          <div className="flex items-center justify-between text-xs font-medium text-[#767168]">
+            <span>Avg Order Value</span>
+            <TrendingUp className="w-4 h-4 text-[#B58938]" aria-hidden="true" />
           </div>
-          <div className="text-xl sm:text-2xl font-black text-white">{I18N.formatBDT(avgOrderValueBDT)}</div>
-          <p className="text-[10px] text-purple-400 font-bold flex items-center gap-0.5">
-            <ArrowUpRight className="w-3 h-3" /> Real Basket Avg
-          </p>
+          <div className="text-xl sm:text-2xl font-semibold text-[#1A1A1A] tabular-nums">
+            {I18N.formatBDT(avgOrderValueBDT)}
+          </div>
+          <p className="text-[11px] text-[#767168]">Per basket</p>
         </div>
 
-        {/* Store Conversion Rate */}
-        <div className="p-5 bg-slate-900/90 rounded-3xl border border-slate-800 space-y-2 shadow-xl animated-border-hover">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-400">
-            <span>Store CR Rate</span>
-            <Sparkles className="w-4 h-4 text-pink-400" />
+        <div className="p-5 bg-white rounded-2xl border border-[#1A1A1A]/10 space-y-2">
+          <div className="flex items-center justify-between text-xs font-medium text-[#767168]">
+            <span>Catalog Size</span>
+            <Flame className="w-4 h-4 text-[#9E2A2B]" aria-hidden="true" />
           </div>
-          <div className="text-xl sm:text-2xl font-black text-pink-400">4.8% CR</div>
-          <p className="text-[10px] text-pink-400/80 font-bold flex items-center gap-0.5">
-            <ArrowUpRight className="w-3 h-3" /> Live Funnel Opt
-          </p>
+          <div className="text-xl sm:text-2xl font-semibold text-[#1A1A1A] tabular-nums">
+            {products.length}
+          </div>
+          <p className="text-[11px] text-[#767168]">Active listings</p>
         </div>
 
-        {/* Net Profit */}
-        <div className="p-5 bg-slate-900/90 rounded-3xl border border-amber-500/30 space-y-2 shadow-xl animated-border-hover">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-400">
-            <span>Estimated Profit</span>
-            <ShieldCheck className="w-4 h-4 text-amber-400" />
+        <div className="p-5 bg-[#F3EFE8] rounded-2xl border border-[#1A1A1A]/10 space-y-2">
+          <div className="flex items-center justify-between text-xs font-medium text-[#4A4742]">
+            <span>Est. Margin (27%)</span>
+            <ShieldCheck className="w-4 h-4 text-[#1F6F50]" aria-hidden="true" />
           </div>
-          <div className="text-xl sm:text-2xl font-black text-amber-400">{I18N.formatBDT(estimatedProfitBDT)}</div>
-          <p className="text-[10px] text-amber-300 font-bold">27% Net Margin</p>
+          <div className="text-xl sm:text-2xl font-semibold text-[#1F6F50] tabular-nums">
+            {I18N.formatBDT(estimatedProfitBDT)}
+          </div>
+          <p className="text-[11px] text-[#767168]">Net estimate</p>
         </div>
-
       </div>
 
-      {/* REVENUE & PROFIT DUAL TREND CHART */}
-      <div className="p-6 bg-slate-900/90 rounded-3xl border border-slate-800 shadow-xl space-y-6 animated-border-hover">
-        <div className="flex items-center justify-between">
+      {/* Revenue & Margin Chart */}
+      <div className="p-6 bg-white rounded-2xl border border-[#1A1A1A]/10 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-black text-white flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-cyan-400" />
-              Live Revenue & Profit Margin Growth Trend
+            <h3 className="font-serif text-lg font-semibold text-[#1A1A1A]">
+              Revenue &amp; Margin Trend
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">Gross Sales BDT (Pink Bar) vs Net Profit BDT (Cyan Bar)</p>
+            <p className="text-xs text-[#767168]">Gross sales vs estimated net margin</p>
           </div>
 
-          <div className="flex items-center gap-4 text-xs font-bold">
-            <span className="flex items-center gap-1.5 text-pink-400">
-              <span className="w-3 h-3 rounded-full bg-pink-500 inline-block" /> Gross Revenue
+          <div className="flex items-center gap-4 text-xs font-medium">
+            <span className="inline-flex items-center gap-1.5 text-[#1A1A1A]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#9E2A2B]" /> Revenue
             </span>
-            <span className="flex items-center gap-1.5 text-cyan-400">
-              <span className="w-3 h-3 rounded-full bg-cyan-400 inline-block" /> Net Profit
+            <span className="inline-flex items-center gap-1.5 text-[#4A4742]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#B58938]" /> Profit
             </span>
           </div>
         </div>
 
-        {/* Dual Line / Bar Graph Graphic */}
-        <div className="pt-4 pb-2 border-t border-slate-800">
-          <div className="h-56 flex items-end justify-between gap-3 px-2">
+        <div className="pt-4 border-t border-[#1A1A1A]/10">
+          <div className="h-52 flex items-end justify-between gap-3 px-1">
             {trendData.map((d, idx) => (
-              <div key={idx} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
-                
-                {/* Hover Tooltip */}
-                <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-slate-950 border border-slate-800 rounded-xl p-2 text-[10px] text-center font-bold shadow-xl pointer-events-none mb-1">
-                  <span className="text-pink-400 block">Rev: {I18N.formatBDT(d.revenue)}</span>
-                  <span className="text-cyan-400 block">Profit: {I18N.formatBDT(d.profit)}</span>
+              <div
+                key={idx}
+                className="flex-1 flex flex-col items-center gap-2 h-full justify-end group"
+              >
+                <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-[#1A1A1A] text-[#FAF8F5] rounded-lg px-2 py-1 text-[10px] text-center tabular-nums pointer-events-none">
+                  <span className="block">{I18N.formatBDT(d.revenue)}</span>
+                  <span className="block text-[#E7C679]">{I18N.formatBDT(d.profit)}</span>
                 </div>
 
-                {/* Dual Bars Graphic */}
-                <div className="w-full bg-slate-950 rounded-2xl p-1 h-full flex items-end justify-center gap-1">
+                <div className="w-full bg-[#FAF8F5] rounded-xl p-1 h-full flex items-end justify-center gap-1 border border-[#1A1A1A]/8">
                   <div
                     style={{ height: d.revPct }}
-                    className="w-1/2 bg-gradient-to-t from-purple-600 to-pink-500 rounded-lg group-hover:from-purple-500 group-hover:to-pink-400 transition-all"
+                    className="w-1/2 bg-[#9E2A2B] rounded-md transition-all"
                   />
                   <div
                     style={{ height: d.profitPct }}
-                    className="w-1/2 bg-gradient-to-t from-cyan-600 to-teal-400 rounded-lg group-hover:from-cyan-500 group-hover:to-teal-300 transition-all"
+                    className="w-1/2 bg-[#B58938] rounded-md transition-all"
                   />
                 </div>
 
-                <span className="text-xs font-black text-slate-300">{d.day}</span>
+                <span className="text-[11px] font-medium text-[#767168]">{d.day}</span>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* SALES FUNNEL & LIVE ORDER STATUS MATRIX */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        
-        {/* Sales Funnel Progress */}
-        <div className="p-6 bg-slate-900/90 rounded-3xl border border-slate-800 space-y-5 shadow-xl animated-border-hover">
+      {/* Funnel & Order Matrix */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="p-6 bg-white rounded-2xl border border-[#1A1A1A]/10 space-y-5">
           <div>
-            <h3 className="text-base font-black text-white flex items-center gap-2">
-              <PieChart className="w-4 h-4 text-purple-400" />
-              Sales Conversion Funnel
+            <h3 className="font-serif text-lg font-semibold text-[#1A1A1A] inline-flex items-center gap-2">
+              <PieChart className="w-4 h-4 text-[#9E2A2B]" aria-hidden="true" />
+              <span>Conversion Funnel</span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">Visitor session drop-off to confirmed order placement</p>
+            <p className="text-xs text-[#767168] mt-0.5">Storefront sessions to orders</p>
           </div>
 
-          <div className="space-y-4 pt-1">
+          <div className="space-y-3.5">
             {[
-              { stage: '1. Store Visitors', count: '12,400 sessions', pct: '100%', color: 'bg-purple-600' },
-              { stage: '2. Product Views', count: '8,200 views', pct: '66%', color: 'bg-cyan-500' },
-              { stage: '3. Cart Additions', count: '1,800 carts', pct: '14.5%', color: 'bg-pink-500' },
-              { stage: '4. Checkout Initiated', count: '940 checkouts', pct: '7.5%', color: 'bg-amber-500' },
-              { stage: '5. Confirmed Orders', count: `${totalOrdersCount} orders`, pct: '5.3%', color: 'bg-emerald-500' },
+              { stage: 'Store Visitors', count: '12,400', pct: '100%' },
+              { stage: 'Product Views', count: '8,200', pct: '66%' },
+              { stage: 'Bag Additions', count: '1,800', pct: '14.5%' },
+              { stage: 'Checkout Started', count: '940', pct: '7.5%' },
+              { stage: 'Confirmed Orders', count: `${totalOrdersCount}`, pct: '5.3%' },
             ].map((f, i) => (
               <div key={i} className="space-y-1.5">
-                <div className="flex justify-between text-xs font-bold">
-                  <span className="text-slate-300">{f.stage}</span>
-                  <span className="text-white font-mono">{f.count} ({f.pct})</span>
+                <div className="flex justify-between text-xs">
+                  <span className="font-medium text-[#1A1A1A]">{f.stage}</span>
+                  <span className="text-[#767168] tabular-nums">
+                    {f.count} ({f.pct})
+                  </span>
                 </div>
-                <div className="w-full bg-slate-950 rounded-full h-2.5 overflow-hidden border border-slate-800">
-                  <div className={`h-full ${f.color} rounded-full transition-all duration-500`} style={{ width: f.pct }} />
+                <div className="w-full bg-[#F3EFE8] rounded-full h-2 overflow-hidden">
+                  <div className="h-full bg-[#9E2A2B] rounded-full" style={{ width: f.pct }} />
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Real Live Order Status Matrix */}
-        <div className="p-6 bg-slate-900/90 rounded-3xl border border-slate-800 space-y-5 shadow-xl animated-border-hover">
+        <div className="p-6 bg-white rounded-2xl border border-[#1A1A1A]/10 space-y-5">
           <div>
-            <h3 className="text-base font-black text-white flex items-center gap-2">
-              <ShoppingBag className="w-4 h-4 text-cyan-400" />
-              Realtime Order Status Matrix
+            <h3 className="font-serif text-lg font-semibold text-[#1A1A1A] inline-flex items-center gap-2">
+              <ShoppingBag className="w-4 h-4 text-[#9E2A2B]" aria-hidden="true" />
+              <span>Order Status Breakdown</span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">Calculated dynamically from real order database</p>
+            <p className="text-xs text-[#767168] mt-0.5">Active order states</p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 pt-1">
+          <div className="grid grid-cols-2 gap-3">
             {[
-              { label: 'Pending Approval', count: pendingOrders, color: 'text-amber-400 bg-amber-500/10 border-amber-500/30' },
-              { label: 'Processing Pack', count: processingOrders, color: 'text-purple-400 bg-purple-500/10 border-purple-500/30' },
-              { label: 'Shipped Courier', count: shippedOrders, color: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30' },
-              { label: 'Delivered Complete', count: deliveredOrders, color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30' },
-              { label: 'Cancelled Orders', count: cancelledOrders, color: 'text-rose-400 bg-rose-500/10 border-rose-500/30' },
-              { label: 'Returned Parcel', count: 0, color: 'text-slate-400 bg-slate-800 border-slate-700' },
+              { label: 'Pending Approval', count: pendingOrders, tone: 'bg-[#FDF5EA] text-[#9A5B13] border-[#B58938]/25' },
+              { label: 'Processing', count: processingOrders, tone: 'bg-[#F3EFE8] text-[#1A1A1A] border-[#1A1A1A]/10' },
+              { label: 'Shipped', count: shippedOrders, tone: 'bg-[#FAF8F5] text-[#4A4742] border-[#1A1A1A]/12' },
+              { label: 'Delivered', count: deliveredOrders, tone: 'bg-[#EDF7F2] text-[#1F6F50] border-[#1F6F50]/20' },
+              { label: 'Cancelled', count: cancelledOrders, tone: 'bg-[#FEF2F2] text-[#B91C1C] border-[#B91C1C]/20' },
+              { label: 'Returned', count: 0, tone: 'bg-[#FAF8F5] text-[#767168] border-[#1A1A1A]/10' },
             ].map((st, idx) => (
-              <div key={idx} className={`p-4 rounded-2xl border ${st.color} flex flex-col justify-between space-y-1`}>
-                <span className="text-[11px] font-bold uppercase tracking-wider block">{st.label}</span>
-                <span className="text-2xl font-black">{st.count} Orders</span>
+              <div key={idx} className={`p-4 rounded-xl border ${st.tone} space-y-1`}>
+                <span className="text-[11px] font-medium block">{st.label}</span>
+                <span className="text-xl font-semibold tabular-nums block">{st.count}</span>
               </div>
             ))}
           </div>
         </div>
-
       </div>
 
-      {/* TOP PRODUCTS TABLE & SALES BY CATEGORY BAR CHART */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        
-        {/* Top Daily Most Sold Products */}
-        <div className="p-6 bg-slate-900/90 rounded-3xl border border-slate-800 space-y-4 shadow-xl animated-border-hover">
-          <div className="flex items-center gap-2 text-sm font-black text-white">
-            <Flame className="w-4 h-4 text-rose-400" />
-            <span>Real Top Most Selling Catalog Products</span>
-          </div>
+      {/* Top Products & Category Breakdown */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="p-6 bg-white rounded-2xl border border-[#1A1A1A]/10 space-y-4">
+          <h3 className="font-serif text-lg font-semibold text-[#1A1A1A]">Top Catalog Items</h3>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {products.slice(0, 5).map((prod, idx) => (
               <div
                 key={prod.id}
-                className="flex items-center justify-between p-3 rounded-2xl bg-slate-950 border border-slate-800 text-xs hover:border-pink-500/50 transition-colors"
+                className="flex items-center justify-between p-3 rounded-xl bg-[#FAF8F5] border border-[#1A1A1A]/8 text-xs"
               >
-                <div className="flex items-center gap-3">
-                  <span className="w-6 h-6 rounded-lg bg-slate-900 text-slate-400 font-black text-[11px] flex items-center justify-center border border-slate-800">
-                    #{idx + 1}
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-6 h-6 rounded-md bg-white text-[#767168] font-semibold text-[11px] flex items-center justify-center border border-[#1A1A1A]/10 tabular-nums shrink-0">
+                    {idx + 1}
                   </span>
                   <img
-                    src={prod.images[0] || 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb'}
+                    src={optimizeImageUrl(prod.images[0], 100, 75)}
                     alt={prod.name}
-                    className="w-10 h-10 rounded-xl object-cover border border-slate-800 shrink-0"
+                    className="w-10 h-10 rounded-lg object-cover shrink-0"
                   />
-                  <div>
-                    <h4 className="font-bold text-white line-clamp-1">{prod.name}</h4>
-                    <span className="text-[10px] text-slate-400 font-bold">{prod.category?.name || 'Catalog'}</span>
+                  <div className="min-w-0">
+                    <h4 className="font-semibold text-[#1A1A1A] line-clamp-1">{prod.name}</h4>
+                    <span className="text-[11px] text-[#767168]">
+                      {prod.category?.name || 'Catalog'}
+                    </span>
                   </div>
                 </div>
 
-                <div className="text-right">
-                  <span className="font-black text-white block">{I18N.formatBDT(prod.base_price)}</span>
-                  <span className="text-[10px] text-emerald-400 font-extrabold">+84 Units Sold</span>
-                </div>
+                <span className="font-semibold text-[#1A1A1A] tabular-nums shrink-0 ml-2">
+                  {I18N.formatBDT(prod.base_price)}
+                </span>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Real Sales by Category Bar Chart */}
-        <div className="p-6 bg-slate-900/90 rounded-3xl border border-slate-800 space-y-4 shadow-xl animated-border-hover">
-          <div className="flex items-center gap-2 text-sm font-black text-white">
-            <BarChart3 className="w-4 h-4 text-cyan-400" />
-            <span>Real Catalog Sales by Category Breakdown</span>
-          </div>
+        <div className="p-6 bg-white rounded-2xl border border-[#1A1A1A]/10 space-y-4">
+          <h3 className="font-serif text-lg font-semibold text-[#1A1A1A]">
+            Inventory Value by Department
+          </h3>
 
-          <div className="space-y-3.5 pt-1">
+          <div className="space-y-3">
             {realCategoryBreakdown.map((cat, idx) => (
-              <div key={idx} className="space-y-1.5 p-3 rounded-2xl bg-slate-950 border border-slate-800/80">
-                <div className="flex justify-between items-center text-xs font-bold">
-                  <span className="text-white">{cat.name}</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-slate-400 font-mono">{I18N.formatBDT(cat.revenue)}</span>
-                    <span className="font-black text-pink-400">{cat.sharePct}%</span>
+              <div
+                key={idx}
+                className="space-y-1.5 p-3 rounded-xl bg-[#FAF8F5] border border-[#1A1A1A]/8"
+              >
+                <div className="flex justify-between items-center text-xs">
+                  <span className="font-medium text-[#1A1A1A]">{cat.name}</span>
+                  <div className="flex items-center gap-2 tabular-nums">
+                    <span className="text-[#767168]">{I18N.formatBDT(cat.revenue)}</span>
+                    <span className="font-semibold text-[#9E2A2B]">{cat.sharePct}%</span>
                   </div>
                 </div>
-                <div className="w-full bg-slate-900 rounded-full h-2.5 overflow-hidden border border-slate-800">
-                  <div className="h-full bg-gradient-to-r from-purple-600 to-pink-500 rounded-full" style={{ width: `${cat.sharePct}%` }} />
+                <div className="w-full bg-[#EAE4DA] rounded-full h-2 overflow-hidden">
+                  <div
+                    className="h-full bg-[#9E2A2B] rounded-full"
+                    style={{ width: `${cat.sharePct}%` }}
+                  />
                 </div>
               </div>
             ))}
           </div>
         </div>
-
       </div>
 
-      {/* REAL INVENTORY ALERTS & CUSTOMER INSIGHTS GRID */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        
-        {/* Real Inventory Alerts & Fast Moving */}
-        <div className="p-6 bg-slate-900/90 rounded-3xl border border-slate-800 space-y-4 shadow-xl animated-border-hover">
-          <div className="flex items-center gap-2 text-sm font-black text-white">
-            <AlertTriangle className="w-4 h-4 text-amber-400" />
-            <span>Real Inventory Stock Alerts</span>
+      {/* Inventory Alerts & Insights */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="p-6 bg-white rounded-2xl border border-[#1A1A1A]/10 space-y-4">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#1A1A1A]">
+            <AlertTriangle className="w-4 h-4 text-[#9A5B13]" aria-hidden="true" />
+            <span>Inventory Stock Health</span>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
-            <div className="p-3.5 bg-amber-500/10 rounded-2xl border border-amber-500/30 text-amber-400">
-              <span className="text-[10px] font-bold block uppercase">⚠ Low Stock (&lt;15)</span>
-              <span className="text-xl font-black">{lowStockVariants.length} SKUs</span>
+          <div className="grid grid-cols-3 gap-3 tabular-nums">
+            <div className="p-3.5 bg-[#FDF5EA] rounded-xl border border-[#B58938]/25 text-[#9A5B13]">
+              <span className="text-[10px] font-medium block">Low (&lt;15)</span>
+              <span className="text-lg font-semibold">{lowStockVariants.length} SKUs</span>
             </div>
-            <div className="p-3.5 bg-rose-500/10 rounded-2xl border border-rose-500/30 text-rose-400">
-              <span className="text-[10px] font-bold block uppercase">❌ Out of Stock</span>
-              <span className="text-xl font-black">{outOfStockVariants.length} SKUs</span>
+            <div className="p-3.5 bg-[#FEF2F2] rounded-xl border border-[#B91C1C]/20 text-[#B91C1C]">
+              <span className="text-[10px] font-medium block">Out of Stock</span>
+              <span className="text-lg font-semibold">{outOfStockVariants.length} SKUs</span>
             </div>
-            <div className="p-3.5 bg-cyan-500/10 rounded-2xl border border-cyan-500/30 text-cyan-400">
-              <span className="text-[10px] font-bold block uppercase">🔥 Fast Moving</span>
-              <span className="text-xl font-black">{fastMovingVariants.length} SKUs</span>
+            <div className="p-3.5 bg-[#EDF7F2] rounded-xl border border-[#1F6F50]/20 text-[#1F6F50]">
+              <span className="text-[10px] font-medium block">Healthy</span>
+              <span className="text-lg font-semibold">{fastMovingVariants.length} SKUs</span>
             </div>
           </div>
 
-          <div className="p-3.5 bg-slate-950 rounded-2xl border border-slate-800 space-y-2 text-xs">
-            <span className="font-bold text-slate-300 block">Urgent Restock Action Items (Real Stock):</span>
+          <div className="p-3.5 bg-[#FAF8F5] rounded-xl border border-[#1A1A1A]/10 space-y-2 text-xs">
+            <span className="font-semibold text-[#1A1A1A] block">SKUs to Restock</span>
             {lowStockVariants.slice(0, 4).map((v) => (
               <div key={v.id} className="flex justify-between items-center text-[11px]">
-                <span className="text-slate-300 font-bold truncate max-w-xs">{v.productName} ({v.sku})</span>
-                <span className="text-amber-400 font-black">{v.stock_qty} left</span>
+                <span className="text-[#4A4742] truncate max-w-xs">
+                  {v.productName} ({v.sku})
+                </span>
+                <span className="text-[#9A5B13] font-semibold tabular-nums">
+                  {v.stock_qty} left
+                </span>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Customer Insights */}
-        <div className="p-6 bg-slate-900/90 rounded-3xl border border-slate-800 space-y-4 shadow-xl animated-border-hover">
-          <div className="flex items-center gap-2 text-sm font-black text-white">
-            <Users className="w-4 h-4 text-purple-400" />
-            <span>Customer Retention & Insights</span>
+        <div className="p-6 bg-white rounded-2xl border border-[#1A1A1A]/10 space-y-4">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#1A1A1A]">
+            <Users className="w-4 h-4 text-[#9E2A2B]" aria-hidden="true" />
+            <span>Operational Notes</span>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
-            <div className="p-3.5 bg-purple-500/10 rounded-2xl border border-purple-500/30 text-purple-300">
-              <span className="text-[10px] font-bold block uppercase">New Customers</span>
-              <span className="text-xl font-black">420 Users</span>
+          <div className="space-y-3 text-xs">
+            <div className="p-3.5 bg-[#FAF8F5] rounded-xl border border-[#1A1A1A]/10 space-y-1">
+              <span className="font-semibold text-[#1F6F50] inline-flex items-center gap-1.5">
+                <Lightbulb className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Revenue Total: {I18N.formatBDT(totalRevenueBDT)}</span>
+              </span>
+              <p className="text-[#4A4742]">
+                Average basket value is {I18N.formatBDT(avgOrderValueBDT)} across {totalOrdersCount} orders.
+              </p>
             </div>
-            <div className="p-3.5 bg-pink-500/10 rounded-2xl border border-pink-500/30 text-pink-300">
-              <span className="text-[10px] font-bold block uppercase">Returning Users</span>
-              <span className="text-xl font-black">240 Users</span>
+            <div className="p-3.5 bg-[#FAF8F5] rounded-xl border border-[#1A1A1A]/10 space-y-1">
+              <span className="font-semibold text-[#9A5B13] block">
+                Restock Priority: {lowStockVariants.length} SKUs
+              </span>
+              <p className="text-[#4A4742]">
+                Review low-stock Jamdani and bangle variants ahead of seasonal spikes.
+              </p>
             </div>
-            <div className="p-3.5 bg-emerald-500/10 rounded-2xl border border-emerald-500/30 text-emerald-400">
-              <span className="text-[10px] font-bold block uppercase">Retention Rate</span>
-              <span className="text-xl font-black">36.3% High</span>
-            </div>
-          </div>
-
-          <div className="p-3.5 bg-slate-950 rounded-2xl border border-slate-800 text-xs text-slate-400 space-y-1">
-            <span className="font-bold text-white block">Repeat Buyer Cohorts:</span>
-            <p>240 customer profiles saved delivery addresses & placed repeat orders on storefront.</p>
-          </div>
-        </div>
-
-      </div>
-
-      {/* 💡 AI BUSINESS INSIGHTS & RECOMMENDATIONS */}
-      <div className="p-6 bg-gradient-to-r from-purple-950/80 via-slate-900 to-pink-950/80 rounded-3xl border border-purple-500/40 shadow-2xl space-y-4 animated-border-hover">
-        <div className="flex items-center gap-2 text-base font-black text-white">
-          <Lightbulb className="w-5 h-5 text-amber-400" />
-          <span>💡 AI Executive Business Insights & Growth Actions</span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-          <div className="p-4 bg-slate-950/90 rounded-2xl border border-slate-800 space-y-1">
-            <span className="text-emerald-400 font-bold block">📈 Live Revenue Total: {I18N.formatBDT(totalRevenueBDT)}</span>
-            <p className="text-slate-400">Order checkout volume is performing strongly. Average Order Value (AOV) is {I18N.formatBDT(avgOrderValueBDT)}.</p>
-          </div>
-          <div className="p-4 bg-slate-950/90 rounded-2xl border border-slate-800 space-y-1">
-            <span className="text-amber-400 font-bold block">⚠️ Restock {lowStockVariants.length} Inventory SKUs</span>
-            <p className="text-slate-400">Catalog items are reaching low stock thresholds. Replenish inventory before Eid season surge.</p>
-          </div>
-          <div className="p-4 bg-slate-950/90 rounded-2xl border border-slate-800 space-y-1">
-            <span className="text-cyan-400 font-bold block">🎁 Custom Gift Box Conversion +3.2%</span>
-            <p className="text-slate-400">Custom message and gift packaging presets increased average basket sizes across Bangladesh storefront.</p>
           </div>
         </div>
       </div>
 
-      {/* LIVE RECENT ORDERS TABLE */}
-      <div className="bg-slate-900/90 rounded-3xl border border-slate-800 overflow-hidden shadow-xl">
-        <div className="p-5 border-b border-slate-800 flex items-center justify-between">
+      {/* Recent Orders Table */}
+      <div className="bg-white rounded-2xl border border-[#1A1A1A]/10 overflow-hidden">
+        <div className="p-5 border-b border-[#1A1A1A]/10 flex items-center justify-between">
           <div>
-            <h3 className="text-base font-black text-white flex items-center gap-2">
-              <ShoppingBag className="w-4 h-4 text-cyan-400" /> Realtime Customer Checkout Orders ({orders.length})
-            </h3>
-            <p className="text-xs text-slate-400">Live order records placed via storefront checkout form</p>
+            <h3 className="font-serif text-lg font-semibold text-[#1A1A1A]">Recent Orders</h3>
+            <p className="text-xs text-[#767168]">Latest storefront checkouts</p>
           </div>
-
-          <span className="text-xs font-bold text-slate-400">Showing Latest Orders</span>
+          <span className="text-xs font-medium text-[#767168] tabular-nums">
+            Showing {Math.min(8, orders.length)} of {orders.length}
+          </span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-950 text-slate-400 font-bold border-b border-slate-800">
+            <thead className="bg-[#FAF8F5] text-[#767168] font-semibold border-b border-[#1A1A1A]/10">
               <tr>
                 <th className="p-4">Order ID</th>
-                <th className="p-4">Customer Name</th>
+                <th className="p-4">Customer</th>
                 <th className="p-4">Division</th>
-                <th className="p-4">Order Total (BDT)</th>
-                <th className="p-4">Payment Method</th>
-                <th className="p-4 text-right">Fulfillment Status</th>
+                <th className="p-4">Total</th>
+                <th className="p-4">Payment</th>
+                <th className="p-4 text-right">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 text-slate-300">
+            <tbody className="divide-y divide-[#1A1A1A]/8 text-[#4A4742]">
               {orders.slice(0, 8).map((ord) => (
-                <tr key={ord.id} className="hover:bg-slate-950/40 transition-colors">
-                  <td className="p-4 font-extrabold text-pink-400 font-mono">
-                    {ord.id}
-                  </td>
-                  <td className="p-4 font-bold text-white">
-                    {ord.customerName}
-                  </td>
-                  <td className="p-4 text-slate-300 font-medium">
-                    {ord.division}
-                  </td>
-                  <td className="p-4 font-black text-white">
+                <tr key={ord.id} className="hover:bg-[#FAF8F5] transition-colors">
+                  <td className="p-4 font-semibold text-[#1A1A1A] font-mono">{ord.id}</td>
+                  <td className="p-4 font-medium text-[#1A1A1A]">{ord.customerName}</td>
+                  <td className="p-4">{ord.division}</td>
+                  <td className="p-4 font-semibold text-[#1A1A1A] tabular-nums">
                     {I18N.formatBDT(ord.total)}
                   </td>
                   <td className="p-4">
-                    <span className="px-2.5 py-1 rounded-full bg-slate-950 text-slate-300 text-[10px] border border-slate-800 font-medium">
+                    <span className="px-2.5 py-0.5 rounded-md bg-[#F3EFE8] text-[#1A1A1A] text-[11px] font-medium">
                       {ord.paymentMethod}
                     </span>
                   </td>
                   <td className="p-4 text-right">
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border uppercase tracking-wider ${
-                        ord.status === 'delivered'
-                          ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
-                          : ord.status === 'shipped'
-                          ? 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30'
-                          : ord.status === 'processing'
-                          ? 'bg-amber-500/20 text-amber-400 border-amber-500/30'
-                          : 'bg-purple-500/20 text-purple-400 border-purple-500/30'
-                      }`}
-                    >
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#FAF8F5] border border-[#1A1A1A]/12 capitalize">
                       {ord.status}
                     </span>
                   </td>
@@ -582,7 +541,6 @@ export const AdminDashboardHome: React.FC = () => {
           </table>
         </div>
       </div>
-
     </div>
   );
 };

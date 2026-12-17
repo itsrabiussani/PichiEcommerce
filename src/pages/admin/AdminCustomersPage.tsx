@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Customer } from '../../types/database';
 import { I18N } from '../../constants/i18n';
-import { Users, ShieldCheck, Mail, Phone, MapPin, Search, Calendar, Award } from 'lucide-react';
+import { Users, ShieldCheck, MapPin, Search } from 'lucide-react';
 
 interface MockCustomerWithStats extends Customer {
   total_orders: number;
@@ -58,7 +58,7 @@ const DEFAULT_MOCK_CUSTOMERS: MockCustomerWithStats[] = [
 ];
 
 export const AdminCustomersPage: React.FC = () => {
-  const [customers, setCustomers] = useState<MockCustomerWithStats[]>(() => {
+  const [customers] = useState<MockCustomerWithStats[]>(() => {
     try {
       const savedUser = localStorage.getItem('pichipie_user');
       if (savedUser) {
@@ -97,77 +97,81 @@ export const AdminCustomersPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 bg-slate-900/80 rounded-3xl border border-slate-800 shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 bg-white rounded-2xl border border-[#1A1A1A]/10">
         <div>
           <div className="flex items-center gap-2">
-            <Users className="w-5 h-5 text-pink-400" />
-            <h2 className="text-xl font-black text-white">Registered Customer Database ({customers.length})</h2>
+            <Users className="w-5 h-5 text-[#9E2A2B]" aria-hidden="true" />
+            <h2 className="font-serif text-xl font-semibold text-[#1A1A1A] tabular-nums">
+              Customer Directory ({customers.length})
+            </h2>
           </div>
-          <p className="text-xs text-slate-400 mt-0.5">Verified BD mobile phone numbers, division addresses & lifetime spend stats</p>
+          <p className="text-xs text-[#767168] mt-0.5">
+            Verified Bangladesh mobile numbers, divisions, and lifetime spend
+          </p>
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#767168] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
-            type="text"
-            placeholder="Search by name, phone or email..."
+            type="search"
+            placeholder="Search name, phone, email"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-slate-950 border border-slate-800 rounded-full pl-10 pr-4 py-2 text-xs text-white focus:outline-none focus:border-pink-500"
+            className="w-full bg-[#FAF8F5] border border-[#1A1A1A]/15 rounded-xl pl-10 pr-4 py-2 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#9E2A2B]"
           />
         </div>
       </div>
 
-      {/* Customers Table */}
-      <div className="bg-slate-900/80 rounded-3xl border border-slate-800 overflow-hidden shadow-xl">
+      <div className="bg-white rounded-2xl border border-[#1A1A1A]/10 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
             <thead>
-              <tr className="border-b border-slate-800 bg-slate-950 text-slate-400 font-bold uppercase tracking-wider">
-                <th className="p-4">Customer Name & Status</th>
-                <th className="p-4">Contact Phone & Email</th>
-                <th className="p-4">Primary Division</th>
-                <th className="p-4">Orders Count</th>
-                <th className="p-4">Lifetime Spend (BDT)</th>
+              <tr className="border-b border-[#1A1A1A]/10 bg-[#FAF8F5] text-[#767168] font-semibold">
+                <th className="p-4">Customer</th>
+                <th className="p-4">Phone &amp; Email</th>
+                <th className="p-4">Division</th>
+                <th className="p-4">Orders</th>
+                <th className="p-4">Lifetime Spend</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-[#1A1A1A]/8">
               {filtered.map((cust) => (
-                <tr key={cust.id} className="hover:bg-slate-800/40 transition-colors">
+                <tr key={cust.id} className="hover:bg-[#FAF8F5] transition-colors">
                   <td className="p-4">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-white text-sm">{cust.name}</span>
+                      <span className="font-semibold text-[#1A1A1A]">{cust.name}</span>
                       {cust.isVerified && (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-black text-[9px] border border-emerald-500/40 flex items-center gap-1">
-                          <ShieldCheck className="w-3 h-3 text-emerald-400" /> Verified BD Mobile
+                        <span className="px-2 py-0.5 rounded-full bg-[#EDF7F2] text-[#1F6F50] font-medium text-[10px] border border-[#1F6F50]/20 inline-flex items-center gap-1">
+                          <ShieldCheck className="w-3 h-3" aria-hidden="true" />
+                          <span>Verified</span>
                         </span>
                       )}
                     </div>
-                    <span className="text-[10px] text-slate-500">Joined {cust.created_at}</span>
+                    <span className="text-[11px] text-[#767168]">Joined {cust.created_at}</span>
                   </td>
 
                   <td className="p-4">
-                    <span className="font-mono font-bold text-cyan-300 block">{cust.phone}</span>
-                    <span className="text-[11px] text-slate-400">{cust.email}</span>
+                    <span className="font-mono font-medium text-[#1A1A1A] block">
+                      {cust.phone}
+                    </span>
+                    <span className="text-[11px] text-[#767168]">{cust.email}</span>
                   </td>
 
                   <td className="p-4">
-                    <span className="font-bold text-slate-300 flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-pink-400" />
-                      <span>{cust.division} Division</span>
+                    <span className="font-medium text-[#4A4742] inline-flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-[#9E2A2B]" aria-hidden="true" />
+                      <span>{cust.division}</span>
                     </span>
                   </td>
 
-                  <td className="p-4">
-                    <span className="font-black text-white px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-800">
-                      {cust.total_orders} Orders
+                  <td className="p-4 tabular-nums">
+                    <span className="font-medium text-[#1A1A1A] px-2.5 py-1 rounded-lg bg-[#F3EFE8] border border-[#1A1A1A]/10">
+                      {cust.total_orders} orders
                     </span>
                   </td>
 
-                  <td className="p-4">
-                    <span className="font-black text-white text-sm text-gradient-neon">
+                  <td className="p-4 tabular-nums">
+                    <span className="font-semibold text-[#1A1A1A]">
                       {I18N.formatBDT(cust.total_spent)}
                     </span>
                   </td>
@@ -177,7 +181,6 @@ export const AdminCustomersPage: React.FC = () => {
           </table>
         </div>
       </div>
-
     </div>
   );
 };

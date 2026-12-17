@@ -1,23 +1,73 @@
-import React, { useState } from 'react';
-import { AdminDashboardHome } from '../pages/admin/AdminDashboardHome';
-import { AdminFlashSalePage } from '../pages/admin/AdminFlashSalePage';
-import { AdminClearancePage } from '../pages/admin/AdminClearancePage';
-import { AdminProductsPage } from '../pages/admin/AdminProductsPage';
-import { AdminCombosPage } from '../pages/admin/AdminCombosPage';
-import { AdminCategoriesPage } from '../pages/admin/AdminCategoriesPage';
-import { AdminOrdersPage } from '../pages/admin/AdminOrdersPage';
-import { AdminCustomersPage } from '../pages/admin/AdminCustomersPage';
-import { AdminProfilePage } from '../pages/admin/AdminProfilePage';
-import { AdminReviewsQuestionsPage } from '../pages/admin/AdminReviewsQuestionsPage';
+import React, { useState, lazy, Suspense } from 'react';
 import { AdminNotificationBell } from './AdminNotificationBell';
-import { LayoutDashboard, Zap, Flame, Package, ShoppingBag, Gift, Tag, Users, Sparkles, UserCheck, MessageSquare } from 'lucide-react';
+import {
+  LayoutDashboard,
+  Zap,
+  Flame,
+  Package,
+  ShoppingBag,
+  Gift,
+  Tag,
+  Users,
+  UserCheck,
+  MessageSquare,
+} from 'lucide-react';
+
+const AdminDashboardHome = lazy(() =>
+  import('../pages/admin/AdminDashboardHome').then((m) => ({ default: m.AdminDashboardHome }))
+);
+const AdminFlashSalePage = lazy(() =>
+  import('../pages/admin/AdminFlashSalePage').then((m) => ({ default: m.AdminFlashSalePage }))
+);
+const AdminClearancePage = lazy(() =>
+  import('../pages/admin/AdminClearancePage').then((m) => ({ default: m.AdminClearancePage }))
+);
+const AdminProductsPage = lazy(() =>
+  import('../pages/admin/AdminProductsPage').then((m) => ({ default: m.AdminProductsPage }))
+);
+const AdminCombosPage = lazy(() =>
+  import('../pages/admin/AdminCombosPage').then((m) => ({ default: m.AdminCombosPage }))
+);
+const AdminCategoriesPage = lazy(() =>
+  import('../pages/admin/AdminCategoriesPage').then((m) => ({ default: m.AdminCategoriesPage }))
+);
+const AdminOrdersPage = lazy(() =>
+  import('../pages/admin/AdminOrdersPage').then((m) => ({ default: m.AdminOrdersPage }))
+);
+const AdminReviewsQuestionsPage = lazy(() =>
+  import('../pages/admin/AdminReviewsQuestionsPage').then((m) => ({
+    default: m.AdminReviewsQuestionsPage,
+  }))
+);
+const AdminCustomersPage = lazy(() =>
+  import('../pages/admin/AdminCustomersPage').then((m) => ({ default: m.AdminCustomersPage }))
+);
+const AdminProfilePage = lazy(() =>
+  import('../pages/admin/AdminProfilePage').then((m) => ({ default: m.AdminProfilePage }))
+);
+
+type AdminTab =
+  | 'home'
+  | 'flash'
+  | 'clearance'
+  | 'products'
+  | 'combos'
+  | 'categories'
+  | 'orders'
+  | 'reviews_questions'
+  | 'customers'
+  | 'profile';
+
+const AdminTabFallback: React.FC = () => (
+  <div className="p-8 rounded-2xl bg-white border border-[#1A1A1A]/10 space-y-4">
+    <div className="h-7 w-48 bg-[#F3EFE8] rounded-lg" />
+    <div className="h-40 bg-[#FAF8F5] rounded-xl" />
+  </div>
+);
 
 export const AdminDashboard: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<
-    'home' | 'flash' | 'clearance' | 'products' | 'combos' | 'categories' | 'orders' | 'reviews_questions' | 'customers' | 'profile'
-  >('home');
+  const [activeTab, setActiveTab] = useState<AdminTab>('home');
 
-  // Read active admin profile dynamically
   const [activeAdmin] = useState(() => {
     try {
       const saved = localStorage.getItem('pichipie_active_admin_profile');
@@ -25,176 +75,91 @@ export const AdminDashboard: React.FC = () => {
     } catch {}
     return {
       name: 'Sultana Rahman',
-      designation: '👑 Chief Executive Admin & Store Owner',
+      designation: 'Store Owner & Chief Administrator',
       email: 'admin@pichipie.com',
     };
   });
 
   const handleNavigateTab = (tab: string) => {
-    if (tab === 'users') {
-      setActiveTab('customers');
-    } else if (tab === 'dashboard') {
-      setActiveTab('home');
-    } else if (tab === 'reviews_questions') {
-      setActiveTab('reviews_questions');
-    } else if (tab === 'orders') {
-      setActiveTab('orders');
-    }
+    if (tab === 'users') setActiveTab('customers');
+    else if (tab === 'dashboard') setActiveTab('home');
+    else if (tab === 'reviews_questions') setActiveTab('reviews_questions');
+    else if (tab === 'orders') setActiveTab('orders');
   };
+
+  const navItems: { id: AdminTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { id: 'home', label: 'Overview', icon: LayoutDashboard },
+    { id: 'flash', label: 'Flash Sale', icon: Zap },
+    { id: 'clearance', label: 'Clearance', icon: Flame },
+    { id: 'products', label: 'Products', icon: Package },
+    { id: 'combos', label: 'Combos', icon: Gift },
+    { id: 'categories', label: 'Categories', icon: Tag },
+    { id: 'orders', label: 'Orders', icon: ShoppingBag },
+    { id: 'reviews_questions', label: 'Reviews & Q&A', icon: MessageSquare },
+    { id: 'customers', label: 'Customers', icon: Users },
+    { id: 'profile', label: 'Admin Profile', icon: UserCheck },
+  ];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      
-      {/* Admin Control Bar & Active Profile Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 bg-slate-900/90 rounded-3xl border border-purple-500/30 shadow-2xl animated-border-hover">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 bg-white rounded-2xl border border-[#1A1A1A]/10">
         <div className="flex items-center justify-between lg:justify-start gap-4">
           <div>
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-pink-400" />
-              <h1 className="text-2xl font-black text-white">PichiPie Admin Control Center</h1>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 mt-1.5">
-              <span className="text-xs font-bold text-slate-300">Logged in as:</span>
-              <span className="text-xs font-black text-white">{activeAdmin.name}</span>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold border border-emerald-500/40">
+            <h1 className="font-serif text-2xl font-semibold text-[#1A1A1A]">
+              PichiPie Operations Console
+            </h1>
+            <div className="flex flex-wrap items-center gap-2 mt-1">
+              <span className="text-xs text-[#767168]">Signed in as</span>
+              <span className="text-xs font-semibold text-[#1A1A1A]">{activeAdmin.name}</span>
+              <span className="px-2 py-0.5 rounded-full bg-[#EDF7F2] text-[#1F6F50] text-[10px] font-medium border border-[#1F6F50]/20">
                 {activeAdmin.designation}
               </span>
-              <span className="text-[10px] text-slate-400 font-mono">({activeAdmin.email})</span>
             </div>
           </div>
 
-          {/* Realtime Notification Bell */}
           <div className="lg:ml-4">
             <AdminNotificationBell onNavigateTab={handleNavigateTab as any} />
           </div>
         </div>
 
-        {/* Responsive Multi-Row Wrap Tab Navigation Bar */}
-        <nav className="flex flex-wrap items-center gap-2 bg-slate-950 p-2 rounded-2xl border border-slate-800 text-xs font-bold w-full lg:w-auto">
-          <button
-            onClick={() => setActiveTab('home')}
-            className={`px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer animated-border-hover ${
-              activeTab === 'home'
-                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-600/30 border border-pink-400'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900'
-            }`}
-          >
-            <LayoutDashboard className="w-3.5 h-3.5" /> Overview
-          </button>
-
-          <button
-            onClick={() => setActiveTab('flash')}
-            className={`px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer animated-border-hover ${
-              activeTab === 'flash'
-                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-600/30 border border-pink-400'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900'
-            }`}
-          >
-            <Zap className="w-3.5 h-3.5 text-amber-400" /> Flash Sale ⚡
-          </button>
-
-          <button
-            onClick={() => setActiveTab('clearance')}
-            className={`px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer animated-border-hover ${
-              activeTab === 'clearance'
-                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-600/30 border border-pink-400'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900'
-            }`}
-          >
-            <Flame className="w-3.5 h-3.5 text-rose-400" /> Clearance 💥
-          </button>
-
-          <button
-            onClick={() => setActiveTab('products')}
-            className={`px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer animated-border-hover ${
-              activeTab === 'products'
-                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-600/30 border border-pink-400'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900'
-            }`}
-          >
-            <Package className="w-3.5 h-3.5" /> Products
-          </button>
-
-          <button
-            onClick={() => setActiveTab('combos')}
-            className={`px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer animated-border-hover ${
-              activeTab === 'combos'
-                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-600/30 border border-pink-400'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900'
-            }`}
-          >
-            <Gift className="w-3.5 h-3.5 text-pink-400" /> Combos
-          </button>
-
-          <button
-            onClick={() => setActiveTab('categories')}
-            className={`px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer animated-border-hover ${
-              activeTab === 'categories'
-                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-600/30 border border-pink-400'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900'
-            }`}
-          >
-            <Tag className="w-3.5 h-3.5 text-cyan-400" /> Categories
-          </button>
-
-          <button
-            onClick={() => setActiveTab('orders')}
-            className={`px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer animated-border-hover ${
-              activeTab === 'orders'
-                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-600/30 border border-pink-400'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900'
-            }`}
-          >
-            <ShoppingBag className="w-3.5 h-3.5 text-amber-400" /> Orders
-          </button>
-
-          <button
-            onClick={() => setActiveTab('reviews_questions')}
-            className={`px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer animated-border-hover ${
-              activeTab === 'reviews_questions'
-                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-600/30 border border-pink-400'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900'
-            }`}
-          >
-            <MessageSquare className="w-3.5 h-3.5 text-pink-400" /> Reviews & Q&A ⭐
-          </button>
-
-          <button
-            onClick={() => setActiveTab('customers')}
-            className={`px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer animated-border-hover ${
-              activeTab === 'customers'
-                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-600/30 border border-pink-400'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900'
-            }`}
-          >
-            <Users className="w-3.5 h-3.5" /> Customers
-          </button>
-
-          <button
-            onClick={() => setActiveTab('profile')}
-            className={`px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer animated-border-hover ${
-              activeTab === 'profile'
-                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-600/30 border border-pink-400'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900'
-            }`}
-          >
-            <UserCheck className="w-3.5 h-3.5 text-emerald-400" /> Admin Profile 👤
-          </button>
+        <nav
+          aria-label="Admin sections"
+          className="flex flex-wrap items-center gap-1.5 bg-[#FAF8F5] p-1.5 rounded-xl border border-[#1A1A1A]/10 text-xs font-medium w-full lg:w-auto"
+        >
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                  isActive
+                    ? 'bg-[#1A1A1A] text-[#FAF8F5]'
+                    : 'text-[#4A4742] hover:text-[#1A1A1A] hover:bg-[#F3EFE8]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
         </nav>
       </div>
 
-      {/* View Sub-Pages */}
-      {activeTab === 'home' && <AdminDashboardHome />}
-      {activeTab === 'flash' && <AdminFlashSalePage />}
-      {activeTab === 'clearance' && <AdminClearancePage />}
-      {activeTab === 'products' && <AdminProductsPage />}
-      {activeTab === 'combos' && <AdminCombosPage />}
-      {activeTab === 'categories' && <AdminCategoriesPage />}
-      {activeTab === 'orders' && <AdminOrdersPage />}
-      {activeTab === 'reviews_questions' && <AdminReviewsQuestionsPage />}
-      {activeTab === 'customers' && <AdminCustomersPage />}
-      {activeTab === 'profile' && <AdminProfilePage />}
-
+      <Suspense fallback={<AdminTabFallback />}>
+        {activeTab === 'home' && <AdminDashboardHome />}
+        {activeTab === 'flash' && <AdminFlashSalePage />}
+        {activeTab === 'clearance' && <AdminClearancePage />}
+        {activeTab === 'products' && <AdminProductsPage />}
+        {activeTab === 'combos' && <AdminCombosPage />}
+        {activeTab === 'categories' && <AdminCategoriesPage />}
+        {activeTab === 'orders' && <AdminOrdersPage />}
+        {activeTab === 'reviews_questions' && <AdminReviewsQuestionsPage />}
+        {activeTab === 'customers' && <AdminCustomersPage />}
+        {activeTab === 'profile' && <AdminProfilePage />}
+      </Suspense>
     </div>
   );
 };

@@ -1,66 +1,84 @@
 import React, { useState } from 'react';
-import { User, ShieldCheck, Mail, Phone, Lock, Edit3, Trash2, UserPlus, CheckCircle2, Sparkles, KeyRound, Briefcase, Award, X, Save, Crown, ChevronDown, LockKeyhole } from 'lucide-react';
-import { Button } from '../../components/ui/Button';
+import {
+  UserCheck,
+  ShieldCheck,
+  KeyRound,
+  Mail,
+  Lock,
+  UserPlus,
+  Trash2,
+  Edit3,
+  CheckCircle2,
+  Phone,
+  Eye,
+  EyeOff,
+  X,
+} from 'lucide-react';
 import { PasswordStrengthIndicator } from '../../components/PasswordStrengthIndicator';
+import { Button } from '../../components/ui/Button';
 
 export const ADMIN_DESIGNATIONS = [
-  '👑 Chief Executive Admin & Store Owner',
-  '🛡️ Super Admin & System Security Manager',
-  '✏️ Senior Product Catalog Editor',
-  '🚚 Logistics & Regional Courier Manager',
-  '💰 Finance & Payment Verification Officer',
-  '📞 Customer Care & Support Lead',
+  'Chief Executive Admin & Store Owner',
+  'Super Admin & System Security Manager',
+  'Senior Product Catalog Editor',
+  'Logistics & Regional Courier Manager',
+  'Finance & Payment Verification Officer',
+  'Customer Care & Support Lead',
 ] as const;
 
 export interface AdminAccount {
   id: string;
-  name: string;
+  fullName: string;
   designation: string;
   email: string;
-  password?: string;
+  password: string;
   phone: string;
-  role: 'super_admin' | 'store_editor' | 'logistics_manager';
+  department: string;
+  role: 'super_admin' | 'store_editor' | 'logistics_manager' | 'finance_officer';
   status: 'active' | 'suspended';
-  createdAt: string;
-  credentialsLocked?: boolean;
+  avatarInitials: string;
+  lastLogin: string;
 }
 
 const DEFAULT_ADMIN_ACCOUNTS: AdminAccount[] = [
   {
     id: 'adm-owner',
-    name: 'Sultana Rahman',
-    designation: '👑 Chief Executive Admin & Store Owner',
+    fullName: 'Mohammad Rabius Sani',
+    designation: ADMIN_DESIGNATIONS[0],
     email: 'admin@pichipie.com',
-    password: '●●●●●●●●●●',
-    phone: '01712345678',
+    password: 'PichiPie@2026!Owner',
+    phone: '+880 1711-000111',
+    department: 'Executive Management',
     role: 'super_admin',
     status: 'active',
-    createdAt: '2026-08-01',
-    credentialsLocked: false,
+    avatarInitials: 'MR',
+    lastLogin: 'Today, 04:15 PM',
   },
   {
     id: 'adm-2',
-    name: 'Tariqul Islam',
-    designation: '✏️ Senior Product Catalog Editor',
-    email: 'tariqul.editor@pichipie.com',
-    password: '●●●●●●●●●●',
-    phone: '01819876543',
+    fullName: 'Sultana Rahman',
+    designation: ADMIN_DESIGNATIONS[2],
+    email: 'sultana@pichipie.com',
+    password: 'Editor@2026!Pass',
+    phone: '+880 1812-223344',
+    department: 'Merchandise & Catalog',
     role: 'store_editor',
     status: 'active',
-    createdAt: '2026-08-04',
-    credentialsLocked: true,
+    avatarInitials: 'SR',
+    lastLogin: 'Yesterday, 11:30 AM',
   },
   {
     id: 'adm-3',
-    name: 'Kamrul Hasan',
-    designation: '🚚 Logistics & Regional Courier Manager',
-    email: 'kamrul.logistics@pichipie.com',
-    password: '●●●●●●●●●●',
-    phone: '01911223344',
+    fullName: 'Kamrul Hasan',
+    designation: ADMIN_DESIGNATIONS[3],
+    email: 'logistics@pichipie.com',
+    password: 'Logistics@2026!BD',
+    phone: '+880 1915-556677',
+    department: 'Dhaka Hub Delivery',
     role: 'logistics_manager',
     status: 'active',
-    createdAt: '2026-08-06',
-    credentialsLocked: true,
+    avatarInitials: 'KH',
+    lastLogin: '2 days ago',
   },
 ];
 
@@ -74,463 +92,543 @@ export const AdminProfilePage: React.FC = () => {
     }
   });
 
-  // Current Logged-In Admin Profile State
   const [myProfile, setMyProfile] = useState<AdminAccount>(() => {
     try {
-      const savedActive = localStorage.getItem('pichipie_active_admin_profile');
-      if (savedActive) return JSON.parse(savedActive);
-    } catch {}
-    return admins[0] || DEFAULT_ADMIN_ACCOUNTS[0];
+      const saved = localStorage.getItem('pichipie_active_admin_profile');
+      return saved ? JSON.parse(saved) : DEFAULT_ADMIN_ACCOUNTS[0];
+    } catch {
+      return DEFAULT_ADMIN_ACCOUNTS[0];
+    }
   });
+
+  const [myForm, setMyForm] = useState({
+    fullName: myProfile.fullName,
+    designation: myProfile.designation,
+    email: myProfile.email,
+    phone: myProfile.phone,
+    department: myProfile.department,
+    newPassword: '',
+  });
+  const [showMyPassword, setShowMyPassword] = useState(false);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingAdmin, setEditingAdmin] = useState<AdminAccount | null>(null);
+  const [formData, setFormData] = useState({
+    fullName: '',
+    designation: ADMIN_DESIGNATIONS[2] as string,
+    email: '',
+    password: '',
+    phone: '+880 17',
+    department: 'Merchandise & Catalog',
+  });
+  const [showModalPassword, setShowModalPassword] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const isSuperOwner = myProfile.role === 'super_admin' || myProfile.id === 'adm-owner';
 
-  const [myPassword, setMyPassword] = useState('●●●●●●●●●●');
-  const [profileSuccessMsg, setProfileSuccessMsg] = useState('');
-
-  // Modal State for Add / Edit Admin
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingAdmin, setEditingAdmin] = useState<AdminAccount | null>(null);
-  const [formData, setFormData] = useState<{
-    name: string;
-    designation: string;
-    email: string;
-    password: string;
-    phone: string;
-    role: 'super_admin' | 'store_editor' | 'logistics_manager';
-  }>({
-    name: '',
-    designation: ADMIN_DESIGNATIONS[2],
-    email: '',
-    password: '',
-    phone: '017XXXXXXXX',
-    role: 'store_editor',
-  });
-
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
-
-  // Helper to map designation to system role
-  const getRoleFromDesignation = (desig: string): 'super_admin' | 'store_editor' | 'logistics_manager' => {
+  const getRoleFromDesignation = (desig: string): AdminAccount['role'] => {
     if (desig.includes('Chief') || desig.includes('Super Admin')) return 'super_admin';
-    if (desig.includes('Logistics') || desig.includes('Finance')) return 'logistics_manager';
+    if (desig.includes('Logistics')) return 'logistics_manager';
+    if (desig.includes('Finance')) return 'finance_officer';
     return 'store_editor';
   };
 
-  // Save My Profile Changes
   const handleSaveMyProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    const updatedRole = getRoleFromDesignation(myProfile.designation);
-    const updatedProfile = { ...myProfile, role: updatedRole };
-    
-    const updatedAdmins = admins.map((a) => (a.id === updatedProfile.id ? updatedProfile : a));
-    setAdmins(updatedAdmins);
+    const initials = myForm.fullName
+      .split(' ')
+      .map((n) => n[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
+
+    const updatedProfile: AdminAccount = {
+      ...myProfile,
+      fullName: myForm.fullName,
+      designation: myForm.designation,
+      email: myForm.email,
+      phone: myForm.phone,
+      department: myForm.department,
+      password: myForm.newPassword.trim() ? myForm.newPassword : myProfile.password,
+      avatarInitials: initials || 'AD',
+    };
+
     setMyProfile(updatedProfile);
-    
-    localStorage.setItem('pichipie_admin_accounts', JSON.stringify(updatedAdmins));
     localStorage.setItem('pichipie_active_admin_profile', JSON.stringify(updatedProfile));
-    
-    setProfileSuccessMsg(`Profile info & designation (${updatedProfile.designation}) saved!`);
-    setTimeout(() => setProfileSuccessMsg(''), 4000);
+
+    const updatedList = admins.map((a) => (a.id === updatedProfile.id ? updatedProfile : a));
+    setAdmins(updatedList);
+    localStorage.setItem('pichipie_admin_accounts', JSON.stringify(updatedList));
+
+    setMyForm({ ...myForm, newPassword: '' });
+    setToastMsg('Your Personal Admin Profile & Credentials have been updated.');
+    setTimeout(() => setToastMsg(null), 4000);
   };
 
-  // Open Modal for Create or Edit
   const handleOpenModal = (adminToEdit?: AdminAccount) => {
     if (adminToEdit) {
       setEditingAdmin(adminToEdit);
       setFormData({
-        name: adminToEdit.name,
+        fullName: adminToEdit.fullName,
         designation: adminToEdit.designation,
         email: adminToEdit.email,
-        password: adminToEdit.password || '●●●●●●●●●●',
+        password: adminToEdit.password,
         phone: adminToEdit.phone,
-        role: adminToEdit.role,
+        department: adminToEdit.department,
       });
     } else {
       setEditingAdmin(null);
       setFormData({
-        name: '',
+        fullName: '',
         designation: ADMIN_DESIGNATIONS[2],
         email: '',
         password: '',
-        phone: '017XXXXXXXX',
-        role: 'store_editor',
+        phone: '+880 17',
+        department: 'Merchandise & Catalog',
       });
     }
+    setShowModalPassword(false);
     setIsModalOpen(true);
   };
 
-  // Save Add or Edit Admin Credentials
   const handleSaveAdminForm = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.email.trim() || !formData.password.trim()) {
-      alert('Owner Requirement: You must provide a valid Gmail address and login password for sub-admins!');
-      return;
-    }
+    if (!formData.fullName.trim() || !formData.email.trim()) return;
 
-    const computedRole = getRoleFromDesignation(formData.designation);
-    let updatedAdmins: AdminAccount[];
+    const initials = formData.fullName
+      .split(' ')
+      .map((n) => n[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
+
+    const assignedRole = getRoleFromDesignation(formData.designation);
 
     if (editingAdmin) {
-      updatedAdmins = admins.map((a) =>
+      const updated = admins.map((a) =>
         a.id === editingAdmin.id
           ? {
               ...a,
               ...formData,
-              role: computedRole,
-              credentialsLocked: true, // Enforce locked credentials for sub-admins
+              role: assignedRole,
+              avatarInitials: initials || 'AD',
             }
           : a
       );
-      setToastMsg(`Updated locked credentials & designation for ${formData.name}!`);
+      setAdmins(updated);
+      localStorage.setItem('pichipie_admin_accounts', JSON.stringify(updated));
+      setToastMsg(`Updated account details for ${formData.fullName}.`);
     } else {
       const newAdmin: AdminAccount = {
         id: `adm-${Date.now()}`,
         ...formData,
-        role: computedRole,
+        role: assignedRole,
         status: 'active',
-        createdAt: new Date().toISOString().split('T')[0],
-        credentialsLocked: true, // Credentials assigned by Super Admin / Owner are locked from sub-admin edits
+        avatarInitials: initials || 'AD',
+        lastLogin: 'Newly Created',
       };
-      updatedAdmins = [newAdmin, ...admins];
-      setToastMsg(`Created new Admin account for ${newAdmin.name} with assigned Gmail & Password!`);
+      const updated = [newAdmin, ...admins];
+      setAdmins(updated);
+      localStorage.setItem('pichipie_admin_accounts', JSON.stringify(updated));
+      setToastMsg(`Created Admin account for ${newAdmin.fullName} with locked credentials.`);
     }
 
-    setAdmins(updatedAdmins);
-    localStorage.setItem('pichipie_admin_accounts', JSON.stringify(updatedAdmins));
     setIsModalOpen(false);
-    setTimeout(() => setToastMsg(null), 3500);
+    setTimeout(() => setToastMsg(null), 4000);
   };
 
-  // Delete Admin
   const handleDeleteAdmin = (id: string, name: string) => {
-    if (confirm(`Are you sure you want to revoke admin access for ${name}?`)) {
-      const updatedAdmins = admins.filter((a) => a.id !== id);
-      setAdmins(updatedAdmins);
-      localStorage.setItem('pichipie_admin_accounts', JSON.stringify(updatedAdmins));
-      setToastMsg(`Revoked admin account for ${name}.`);
-      setTimeout(() => setToastMsg(null), 3000);
+    if (confirm(`Are you sure you want to permanently revoke and remove ${name}'s admin access?`)) {
+      const updated = admins.filter((a) => a.id !== id);
+      setAdmins(updated);
+      localStorage.setItem('pichipie_admin_accounts', JSON.stringify(updated));
+      setToastMsg(`Revoked admin access for ${name}.`);
+      setTimeout(() => setToastMsg(null), 3500);
     }
   };
+
+  const inputClass =
+    'w-full bg-[#FAF8F5] border border-[#E5DEC9] rounded-xl px-4 py-2.5 text-xs text-[#1A1A1A] placeholder-[#767168] focus:outline-none focus:border-[#9E2A2B] transition-colors';
 
   return (
     <div className="space-y-8">
-      
-      {/* Toast Feedback */}
+      {/* Feedback Toast */}
       {toastMsg && (
-        <div className="fixed bottom-6 right-6 z-50 bg-gradient-to-r from-emerald-950 via-slate-900 to-cyan-950 border border-emerald-500/50 p-4 rounded-2xl shadow-2xl flex items-center gap-3 text-xs font-bold text-emerald-300 animate-bounce">
-          <Sparkles className="w-5 h-5 text-emerald-400" />
+        <div className="fixed bottom-6 right-6 z-50 bg-[#1A1A1A] border border-[#B58938]/50 p-4 rounded-2xl shadow-xl flex items-center gap-3 text-xs font-semibold text-[#FAF8F5]">
+          <CheckCircle2 className="w-5 h-5 text-[#E5C17B] shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}
 
-      {/* MY ADMIN PROFILE SECTION */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-slate-900/90 border border-purple-500/30 shadow-2xl space-y-6 animated-border-hover">
-        
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
+      {/* MY PERSONAL PROFILE & CREDENTIALS MANAGEMENT */}
+      <div className="p-6 sm:p-8 rounded-2xl bg-white border border-[#E5DEC9] shadow-sm space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5DEC9] pb-5">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-cyan-500 via-purple-600 to-pink-500 p-0.5 shadow-xl shrink-0">
-              <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center font-black text-base text-white">
-                {myProfile.name.slice(0, 2).toUpperCase()}
-              </div>
+            <div className="w-16 h-16 rounded-2xl bg-[#9E2A2B] flex items-center justify-center text-white font-display font-bold text-2xl shadow-sm shrink-0">
+              {myProfile.avatarInitials}
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-2xl font-black text-white">{myProfile.name}</h2>
-                <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-black border border-emerald-500/40">
-                  {myProfile.designation}
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="font-display text-2xl font-semibold text-[#1A1A1A]">{myProfile.fullName}</h2>
+                <span className="px-2.5 py-0.5 bg-[#EAF5EF] border border-[#BBDCC9] text-[#1E6F4E] rounded-full text-[10px] font-bold uppercase tracking-wider">
+                  Active
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-1 font-mono">{myProfile.email} • {myProfile.phone}</p>
+              <p className="text-sm font-semibold text-[#9E2A2B] mt-0.5">{myProfile.designation}</p>
+              <p className="text-[11px] text-[#767168] mt-0.5">
+                {myProfile.department} &middot; Logged in: {myProfile.lastLogin}
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-purple-500/10 text-purple-300 text-xs font-bold border border-purple-500/30">
-              Role: {myProfile.role.toUpperCase()}
+          <div className="px-4 py-2 bg-[#FAF8F5] rounded-xl border border-[#E5DEC9] flex items-center gap-2 text-xs text-[#4A4742]">
+            <ShieldCheck className="w-4 h-4 text-[#1E6F4E]" />
+            <span>
+              Security Level: <strong className="text-[#1A1A1A]">Primary Super Admin</strong>
             </span>
           </div>
         </div>
 
-        {profileSuccessMsg && (
-          <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl text-xs font-bold text-emerald-400 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4" />
-            <span>{profileSuccessMsg}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSaveMyProfile} className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <form onSubmit={handleSaveMyProfile} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
-            <label className="font-bold text-slate-300 block mb-1">Full Name</label>
+            <label className="text-xs font-semibold text-[#4A4742] block mb-1.5">Full Display Name *</label>
             <input
               type="text"
-              value={myProfile.name}
-              onChange={(e) => setMyProfile({ ...myProfile, name: e.target.value })}
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-purple-500 font-bold"
+              value={myForm.fullName}
+              onChange={(e) => setMyForm({ ...myForm, fullName: e.target.value })}
+              className={inputClass}
             />
           </div>
 
           <div>
-            <label className="font-bold text-slate-300 block mb-1">Select Official Designation</label>
+            <label className="text-xs font-semibold text-[#4A4742] block mb-1.5">Official Designation *</label>
             <select
-              value={myProfile.designation}
-              onChange={(e) => setMyProfile({ ...myProfile, designation: e.target.value })}
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-purple-500 font-bold cursor-pointer"
+              value={myForm.designation}
+              onChange={(e) => setMyForm({ ...myForm, designation: e.target.value })}
+              className={`${inputClass} cursor-pointer font-semibold`}
             >
-              {ADMIN_DESIGNATIONS.map((desig) => (
-                <option key={desig} value={desig} className="bg-slate-900">
-                  {desig}
+              {ADMIN_DESIGNATIONS.map((des) => (
+                <option key={des} value={des}>
+                  {des}
                 </option>
               ))}
             </select>
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="font-bold text-slate-300 block">Assigned Gmail / Login Email</label>
-              {!isSuperOwner && (
-                <span className="text-[10px] text-rose-400 font-bold flex items-center gap-0.5">
-                  <LockKeyhole className="w-3 h-3" /> Locked by Owner
-                </span>
-              )}
-            </div>
+            <label className="text-xs font-semibold text-[#4A4742] block mb-1.5">Department / Division</label>
             <input
-              type="email"
-              disabled={!isSuperOwner}
-              value={myProfile.email}
-              onChange={(e) => isSuperOwner && setMyProfile({ ...myProfile, email: e.target.value })}
-              className={`w-full border rounded-xl px-3.5 py-2.5 font-bold ${
-                isSuperOwner
-                  ? 'bg-slate-950 border-slate-800 text-white focus:border-purple-500'
-                  : 'bg-slate-950/50 border-slate-800 text-slate-400 cursor-not-allowed'
-              }`}
+              type="text"
+              value={myForm.department}
+              onChange={(e) => setMyForm({ ...myForm, department: e.target.value })}
+              className={inputClass}
             />
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="font-bold text-slate-300 block">Assigned Login Password</label>
-              {!isSuperOwner && (
-                <span className="text-[10px] text-rose-400 font-bold flex items-center gap-0.5">
-                  <LockKeyhole className="w-3 h-3" /> Locked by Owner
-                </span>
-              )}
+            <label className="text-xs font-semibold text-[#4A4742] block mb-1.5">Login Email Address *</label>
+            <div className="relative">
+              <Mail className="w-4 h-4 text-[#767168] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="email"
+                value={myForm.email}
+                onChange={(e) => setMyForm({ ...myForm, email: e.target.value })}
+                className="w-full bg-[#FAF8F5] border border-[#E5DEC9] rounded-xl pl-10 pr-4 py-2.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#9E2A2B]"
+              />
             </div>
-            <input
-              type="password"
-              disabled={!isSuperOwner}
-              value={myPassword}
-              onChange={(e) => isSuperOwner && setMyPassword(e.target.value)}
-              className={`w-full border rounded-xl px-3.5 py-2.5 font-bold ${
-                isSuperOwner
-                  ? 'bg-slate-950 border-slate-800 text-white focus:border-purple-500'
-                  : 'bg-slate-950/50 border-slate-800 text-slate-400 cursor-not-allowed'
-              }`}
-            />
           </div>
 
-          <div className="sm:col-span-2 flex justify-end pt-2">
-            <button
-              type="submit"
-              className="px-6 py-2.5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-black text-xs rounded-xl shadow-lg transition-all cursor-pointer flex items-center gap-2"
-            >
-              <Save className="w-4 h-4" /> Save Profile Details
-            </button>
+          <div>
+            <label className="text-xs font-semibold text-[#4A4742] block mb-1.5">Contact Phone Number</label>
+            <div className="relative">
+              <Phone className="w-4 h-4 text-[#767168] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={myForm.phone}
+                onChange={(e) => setMyForm({ ...myForm, phone: e.target.value })}
+                className="w-full bg-[#FAF8F5] border border-[#E5DEC9] rounded-xl pl-10 pr-4 py-2.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#9E2A2B]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-[#4A4742] block mb-1.5">Change Password (Optional)</label>
+            <div className="relative">
+              <KeyRound className="w-4 h-4 text-[#767168] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type={showMyPassword ? 'text' : 'password'}
+                placeholder="Enter new strong password..."
+                value={myForm.newPassword}
+                onChange={(e) => setMyForm({ ...myForm, newPassword: e.target.value })}
+                className="w-full bg-[#FAF8F5] border border-[#E5DEC9] rounded-xl pl-10 pr-10 py-2.5 text-xs text-[#1A1A1A] placeholder-[#767168] focus:outline-none focus:border-[#9E2A2B]"
+              />
+              <button
+                type="button"
+                onClick={() => setShowMyPassword(!showMyPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#767168] hover:text-[#1A1A1A] cursor-pointer"
+                aria-label="Toggle password visibility"
+              >
+                {showMyPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+            <PasswordStrengthIndicator password={myForm.newPassword} />
+          </div>
+
+          <div className="sm:col-span-2 lg:col-span-3 pt-3 border-t border-[#E5DEC9] flex justify-end">
+            <Button variant="primary" size="md" type="submit" icon={<UserCheck className="w-4 h-4" />}>
+              Update Profile & Security Settings
+            </Button>
           </div>
         </form>
       </div>
 
-      {/* ALL ADMIN & TEAM MEMBER ACCOUNTS (MANAGED BY SUPER ADMIN / OWNER) */}
-      <div className="bg-slate-900/90 rounded-3xl border border-slate-800 overflow-hidden shadow-xl space-y-4 p-6">
-        
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      {/* CENTRALIZED ADMIN & TEAM ACCOUNTS */}
+      <div className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 bg-white rounded-2xl border border-[#E5DEC9] shadow-sm">
           <div>
-            <h3 className="text-xl font-black text-white flex items-center gap-2">
-              <Crown className="w-5 h-5 text-amber-400" />
-              Store Admin & Team Management
-            </h3>
-            <p className="text-xs text-slate-400 mt-0.5">Owner assigns sub-admin Gmail & Password login credentials (locked from sub-admin changes)</p>
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-[#9E2A2B]" />
+              <h3 className="font-display text-xl font-semibold text-[#1A1A1A]">
+                Admin & Team Accounts ({admins.length})
+              </h3>
+            </div>
+            <p className="text-xs text-[#767168] mt-0.5">
+              Centralized control: Create sub-admins with locked emails & passwords so only Super Owner controls access
+            </p>
           </div>
 
-          {isSuperOwner && (
-            <button
+          {isSuperOwner ? (
+            <Button
+              variant="primary"
+              size="md"
               onClick={() => handleOpenModal()}
-              className="px-4 py-2.5 bg-gradient-to-r from-emerald-500 to-cyan-600 hover:from-emerald-400 hover:to-cyan-500 text-slate-950 font-black text-xs rounded-xl shadow-md transition-all cursor-pointer flex items-center gap-1.5"
+              icon={<UserPlus className="w-4 h-4" />}
             >
-              <UserPlus className="w-4 h-4" /> Add Sub-Admin Account
-            </button>
+              Create New Admin Account
+            </Button>
+          ) : (
+            <span className="text-xs font-semibold text-[#9E2A2B] bg-[#FBF1F1] px-3 py-1.5 rounded-xl border border-[#E8C5C5] flex items-center gap-1.5">
+              <Lock className="w-3.5 h-3.5" /> Read-Only Access (Owner Only)
+            </span>
           )}
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-950 text-slate-400 font-bold border-b border-slate-800">
-              <tr>
-                <th className="p-4">Admin Name</th>
-                <th className="p-4">Assigned Designation</th>
-                <th className="p-4">Assigned Gmail Credential</th>
-                <th className="p-4">Login Security</th>
-                <th className="p-4 text-right">Owner Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800/60 text-slate-300">
-              {admins.map((adm) => (
-                <tr key={adm.id} className="hover:bg-slate-950/40 transition-colors">
-                  <td className="p-4 font-bold text-white flex items-center gap-2">
-                    <User className="w-4 h-4 text-purple-400" />
-                    <span>{adm.name}</span>
-                  </td>
-                  <td className="p-4 font-extrabold text-amber-300">
-                    {adm.designation}
-                  </td>
-                  <td className="p-4 font-mono text-slate-300">
-                    {adm.email}
-                  </td>
-                  <td className="p-4">
-                    {adm.id === 'adm-owner' ? (
-                      <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-black border border-amber-500/40">
-                        👑 Store Owner
-                      </span>
-                    ) : (
-                      <span className="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 text-[10px] font-black border border-rose-500/30 flex items-center gap-1 w-fit">
-                        <LockKeyhole className="w-3 h-3 text-rose-400" /> Locked by Owner
-                      </span>
-                    )}
-                  </td>
-                  <td className="p-4 text-right space-x-2">
-                    {isSuperOwner && (
-                      <button
-                        onClick={() => handleOpenModal(adm)}
-                        className="px-3 py-1 bg-slate-950 hover:bg-slate-800 text-cyan-400 rounded-lg border border-slate-800 text-xs font-bold transition-all cursor-pointer"
-                      >
-                        Edit Credentials
-                      </button>
-                    )}
-                    {isSuperOwner && adm.id !== 'adm-owner' && (
-                      <button
-                        onClick={() => handleDeleteAdmin(adm.id, adm.name)}
-                        className="px-3 py-1 bg-slate-950 hover:bg-rose-950 text-rose-400 rounded-lg border border-slate-800 text-xs font-bold transition-all cursor-pointer"
-                      >
-                        Revoke Access
-                      </button>
-                    )}
-                  </td>
+        {/* Team Members Table */}
+        <div className="bg-white rounded-2xl border border-[#E5DEC9] overflow-hidden shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[#E5DEC9] bg-[#F3EFE8] text-[#767168] font-bold uppercase tracking-wider">
+                  <th className="p-4">Admin Identity</th>
+                  <th className="p-4">Official Designation</th>
+                  <th className="p-4">Login Credentials (Locked)</th>
+                  <th className="p-4">Phone & Dept</th>
+                  <th className="p-4 text-right">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-[#EAE4DA] text-[#1A1A1A]">
+                {admins.map((adm) => (
+                  <tr key={adm.id} className="hover:bg-[#FAF8F5] transition-colors">
+                    <td className="p-4 flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-[#F3EFE8] border border-[#E5DEC9] flex items-center justify-center font-bold text-[#9E2A2B] shrink-0">
+                        {adm.avatarInitials}
+                      </div>
+                      <div>
+                        <span className="font-semibold text-[#1A1A1A] text-sm block">{adm.fullName}</span>
+                        <span className="text-[10px] text-[#767168]">Active: {adm.lastLogin}</span>
+                      </div>
+                    </td>
+
+                    <td className="p-4">
+                      <span
+                        className={`px-3 py-1 rounded-full text-[10px] font-bold border ${
+                          adm.role === 'super_admin'
+                            ? 'bg-[#FBF1F1] text-[#9E2A2B] border-[#E8C5C5]'
+                            : adm.role === 'store_editor'
+                              ? 'bg-[#F3EFE8] text-[#4A4742] border-[#E5DEC9]'
+                              : 'bg-[#FAF8F5] text-[#B58938] border-[#B58938]/30'
+                        }`}
+                      >
+                        {adm.designation}
+                      </span>
+                    </td>
+
+                    <td className="p-4 font-mono">
+                      <span className="text-[#1A1A1A] block font-semibold">{adm.email}</span>
+                      <span className="text-[10px] text-[#767168] flex items-center gap-1 mt-0.5">
+                        <Lock className="w-3 h-3 text-[#B58938]" /> Password: ********
+                      </span>
+                    </td>
+
+                    <td className="p-4">
+                      <span className="text-[#4A4742] block font-medium tabular-nums">{adm.phone}</span>
+                      <span className="text-[10px] text-[#767168]">{adm.department}</span>
+                    </td>
+
+                    <td className="p-4 text-right space-x-1.5 whitespace-nowrap">
+                      {isSuperOwner && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenModal(adm)}
+                            className="p-1.5 bg-[#FAF8F5] hover:bg-[#F3EFE8] text-[#4A4742] hover:text-[#9E2A2B] rounded-lg border border-[#E5DEC9] transition-colors cursor-pointer"
+                            title="Edit Admin Designation & Credentials"
+                            aria-label={`Edit ${adm.fullName}`}
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+
+                          {adm.id !== 'adm-owner' && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteAdmin(adm.id, adm.fullName)}
+                              className="p-1.5 bg-[#FAF8F5] hover:bg-[#FBF1F1] text-[#9E2A2B] rounded-lg border border-[#E5DEC9] transition-colors cursor-pointer"
+                              title="Revoke & Remove Admin"
+                              aria-label={`Revoke ${adm.fullName}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      {/* SUPER ADMIN / OWNER MODAL FOR ASSIGNING SUB-ADMIN GMAIL & PASSWORD */}
+      {/* CREATE / EDIT ADMIN ACCOUNT MODAL */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
-          <div className="relative w-full max-w-lg bg-slate-900 border border-purple-500/30 rounded-3xl shadow-2xl p-6 space-y-5">
-            
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-base font-black text-white flex items-center gap-2">
-                <Crown className="w-4 h-4 text-amber-400" />
-                {editingAdmin ? `Edit Credentials for ${editingAdmin.name}` : 'Create Sub-Admin Account & Credentials'}
-              </h3>
-              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-white">
+        <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-[#1A1A1A]/50">
+          <div className="relative w-full max-w-lg bg-white border border-[#E5DEC9] rounded-2xl shadow-xl p-6 sm:p-8 space-y-5 my-8">
+            <div className="flex items-center justify-between border-b border-[#E5DEC9] pb-4">
+              <div>
+                <h3 className="font-display text-xl font-semibold text-[#1A1A1A]">
+                  {editingAdmin ? `Edit Admin: ${editingAdmin.fullName}` : 'Create Sub-Admin Account'}
+                </h3>
+                <p className="text-xs text-[#767168] mt-0.5">
+                  Configure designation, department, and locked login credentials
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="p-1.5 rounded-xl text-[#767168] hover:text-[#1A1A1A] hover:bg-[#F3EFE8] cursor-pointer"
+                aria-label="Close modal"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveAdminForm} className="space-y-4 text-xs">
-              <div>
-                <label className="font-bold text-slate-300 block mb-1">Sub-Admin Full Name *</label>
-                <input
-                  required
-                  type="text"
-                  placeholder="e.g. Tariqul Islam"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-purple-500 font-bold"
-                />
+            <form onSubmit={handleSaveAdminForm} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-semibold text-[#4A4742] block mb-1.5">Full Name *</label>
+                  <input
+                    required
+                    type="text"
+                    placeholder="e.g. Tariqul Islam"
+                    value={formData.fullName}
+                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-[#4A4742] block mb-1.5">Phone Number</label>
+                  <input
+                    type="text"
+                    placeholder="+880 17..."
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    className={inputClass}
+                  />
+                </div>
               </div>
 
               <div>
-                <label className="font-bold text-slate-300 block mb-1">Assign Official Designation Position *</label>
+                <label className="text-xs font-semibold text-[#4A4742] block mb-1.5">Official Designation *</label>
                 <select
                   value={formData.designation}
                   onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-purple-500 font-bold cursor-pointer"
+                  className={`${inputClass} cursor-pointer font-semibold`}
                 >
-                  {ADMIN_DESIGNATIONS.map((d) => (
-                    <option key={d} value={d} className="bg-slate-900">
-                      {d}
+                  {ADMIN_DESIGNATIONS.map((des) => (
+                    <option key={des} value={des}>
+                      {des}
                     </option>
                   ))}
                 </select>
               </div>
 
-              <div className="p-3 bg-amber-500/10 rounded-xl border border-amber-500/30 space-y-1">
-                <span className="font-black text-amber-300 text-[11px] flex items-center gap-1">
-                  <LockKeyhole className="w-3.5 h-3.5 text-amber-400" /> Owner Required Credentials:
-                </span>
-                <p className="text-[10px] text-amber-200/80">
-                  You must assign a valid Gmail address and login password. The sub-admin cannot modify these credentials themselves.
-                </p>
+              <div>
+                <label className="text-xs font-semibold text-[#4A4742] block mb-1.5">Department / Operational Unit</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Dhaka Warehouse Hub"
+                  value={formData.department}
+                  onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+                  className={inputClass}
+                />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Credential Locking Block */}
+              <div className="p-4 bg-[#FAF8F5] rounded-2xl border border-[#B58938]/30 space-y-3">
+                <span className="text-xs font-bold text-[#9E2A2B] flex items-center gap-1.5">
+                  <Lock className="w-3.5 h-3.5" /> Login Credentials (Assigned &amp; Locked by Owner)
+                </span>
+
                 <div>
-                  <label className="font-bold text-slate-300 block mb-1">Assigned Gmail Address *</label>
+                  <label className="text-[11px] font-semibold text-[#4A4742] block mb-1">Admin Email Address *</label>
                   <input
                     required
                     type="email"
-                    placeholder="editor@pichipie.com"
+                    placeholder="e.g. subadmin@pichipie.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-purple-500 font-bold"
+                    className="w-full bg-white border border-[#E5DEC9] rounded-xl px-3 py-2 text-xs text-[#1A1A1A] font-mono focus:outline-none focus:border-[#9E2A2B]"
                   />
                 </div>
 
                 <div>
-                  <label className="font-bold text-slate-300 block mb-1">Assigned Login Password *</label>
-                  <input
-                    required
-                    type="text"
-                    placeholder="Set secure password"
-                    value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-amber-300 font-black focus:outline-none focus:border-purple-500"
-                  />
+                  <label className="text-[11px] font-semibold text-[#4A4742] block mb-1">Assigned Password *</label>
+                  <div className="relative">
+                    <input
+                      required={!editingAdmin}
+                      type={showModalPassword ? 'text' : 'password'}
+                      placeholder="Set strict password for this staff member..."
+                      value={formData.password}
+                      onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                      className="w-full bg-white border border-[#E5DEC9] rounded-xl pl-3 pr-10 py-2 text-xs text-[#1A1A1A] font-mono focus:outline-none focus:border-[#9E2A2B]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowModalPassword(!showModalPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#767168] hover:text-[#1A1A1A] cursor-pointer"
+                      aria-label="Toggle password visibility"
+                    >
+                      {showModalPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
                   <PasswordStrengthIndicator password={formData.password} />
                 </div>
               </div>
 
-              <div>
-                <label className="font-bold text-slate-300 block mb-1">Phone Number *</label>
-                <input
-                  type="text"
-                  placeholder="01712345678"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-purple-500"
-                />
-              </div>
-
-              <div className="pt-3 border-t border-slate-800 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 bg-slate-950 hover:bg-slate-800 text-slate-300 font-bold rounded-xl"
-                >
+              <div className="pt-3 border-t border-[#E5DEC9] flex justify-end gap-3">
+                <Button variant="secondary" size="sm" onClick={() => setIsModalOpen(false)}>
                   Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 bg-gradient-to-r from-emerald-500 to-cyan-600 text-slate-950 font-black rounded-xl shadow-lg"
-                >
-                  Save Sub-Admin Credentials
-                </button>
+                </Button>
+                <Button variant="primary" size="sm" type="submit">
+                  {editingAdmin ? 'Save Changes' : 'Create & Grant Access'}
+                </Button>
               </div>
             </form>
           </div>
         </div>
       )}
-
     </div>
   );
 };

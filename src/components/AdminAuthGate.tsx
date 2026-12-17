@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { PasswordStrengthIndicator } from './PasswordStrengthIndicator';
-import { Lock, ShieldCheck, AlertCircle, LogOut, Eye, EyeOff, Sparkles, KeyRound, ArrowRight, UserCheck, Globe } from 'lucide-react';
+import { Lock, AlertCircle, LogOut, Eye, EyeOff, ArrowRight, Globe, ShieldCheck } from 'lucide-react';
 import { Button } from './ui/Button';
-import { motion } from 'framer-motion';
 
 interface AdminAuthGateProps {
   children: React.ReactNode;
@@ -24,7 +23,6 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({ children, onExitAd
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Active Admin User Metadata
   const [adminProfile, setAdminProfile] = useState(() => {
     try {
       const savedActive = localStorage.getItem('pichipie_active_admin_profile');
@@ -33,7 +31,7 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({ children, onExitAd
     return {
       name: 'Sultana Rahman',
       email: 'admin@pichipie.com',
-      designation: '👑 Chief Executive Admin & Store Owner',
+      designation: 'Store Owner & Chief Administrator',
     };
   });
 
@@ -109,13 +107,12 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({ children, onExitAd
       }
     }
 
-    // Local Verification
     if (email.trim() && password.trim()) {
       setIsAuthenticated(true);
       localStorage.setItem('pichipie_admin_authenticated', 'true');
       setError(null);
     } else {
-      setError('Please enter your admin email address and security password.');
+      setError('Please enter your admin email address and password.');
     }
     setLoading(false);
   };
@@ -131,54 +128,49 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({ children, onExitAd
 
   if (isAuthenticated) {
     return (
-      <div className="relative min-h-screen bg-slate-950 text-slate-100 font-sans">
-        
-        {/* LOGGED-IN ADMIN PROFILE BAR */}
-        <div className="bg-slate-900 border-b border-purple-500/30 px-4 sm:px-8 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xl">
-          
-          {/* Admin User Profile Card */}
+      <div className="relative min-h-screen bg-[#FAF8F5] text-[#1A1A1A]">
+        <div className="bg-white border-b border-[#1A1A1A]/10 px-4 sm:px-8 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-500 to-pink-500 p-0.5 shadow-lg shrink-0">
-              <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center font-black text-xs text-white">
-                {adminProfile.name.slice(0, 2).toUpperCase()}
-              </div>
+            <div className="w-10 h-10 rounded-xl bg-[#1A1A1A] text-[#FAF8F5] flex items-center justify-center font-serif font-semibold text-sm shrink-0">
+              {adminProfile.name.slice(0, 2).toUpperCase()}
             </div>
 
             <div>
-              <div className="flex items-center gap-2">
-                <span className="font-black text-white text-sm">{adminProfile.name}</span>
-                <span className="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-black border border-purple-500/40">
-                  {adminProfile.designation || '👑 Chief Executive Admin & Store Owner'}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold text-[#1A1A1A] text-sm">{adminProfile.name}</span>
+                <span className="px-2.5 py-0.5 rounded-full bg-[#F3EFE8] text-[#4A4742] text-[11px] font-medium border border-[#1A1A1A]/10">
+                  {adminProfile.designation || 'Store Administrator'}
                 </span>
               </div>
-              <span className="text-[11px] text-slate-400 font-mono block">
+              <span className="text-[11px] text-[#767168] font-mono block">
                 {adminProfile.email}
               </span>
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center gap-3">
-            <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 px-3 py-1 bg-emerald-500/10 border border-emerald-500/30 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              Encrypted Session Active
+          <div className="flex items-center gap-2.5">
+            <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium text-[#1F6F50] px-3 py-1 bg-[#EDF7F2] border border-[#1F6F50]/20 rounded-full">
+              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Admin Session</span>
             </span>
 
             {onExitAdmin && (
               <button
+                type="button"
                 onClick={onExitAdmin}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-200 text-xs font-bold rounded-xl transition-all cursor-pointer animated-border-hover"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF8F5] hover:bg-[#F3EFE8] border border-[#1A1A1A]/15 text-[#1A1A1A] text-xs font-medium rounded-xl transition-colors cursor-pointer"
               >
-                <Globe className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Return to Store 🌐</span>
+                <Globe className="w-3.5 h-3.5 text-[#9E2A2B]" aria-hidden="true" />
+                <span>Storefront</span>
               </button>
             )}
 
             <button
+              type="button"
               onClick={handleLogout}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-bold rounded-xl transition-all cursor-pointer animated-border-hover"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#B91C1C]/20 text-[#B91C1C] text-xs font-medium rounded-xl transition-colors cursor-pointer"
             >
-              <LogOut className="w-3.5 h-3.5" />
+              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Lock Admin</span>
             </button>
           </div>
@@ -190,62 +182,59 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({ children, onExitAd
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-md bg-slate-900/90 border border-purple-500/30 rounded-3xl p-8 shadow-2xl space-y-6 relative overflow-hidden animated-border-hover"
-      >
-        
-        {/* Top Header Logo */}
+    <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-white border border-[#1A1A1A]/15 rounded-2xl p-8 shadow-sm space-y-6">
         <div className="text-center space-y-3">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-500 via-purple-600 to-pink-500 p-0.5 shadow-xl mx-auto">
-            <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
-              <Lock className="w-8 h-8 text-pink-400" />
-            </div>
+          <div className="w-12 h-12 rounded-xl bg-[#F3EFE8] border border-[#1A1A1A]/10 mx-auto flex items-center justify-center">
+            <Lock className="w-5 h-5 text-[#9E2A2B]" />
           </div>
 
           <div>
-            <h2 className="text-2xl font-black text-white tracking-tight">PichiPie Store Admin</h2>
-            <p className="text-xs text-slate-400 mt-1">256-Bit Encrypted Control Center Portal</p>
+            <h2 className="font-serif text-2xl font-semibold text-[#1A1A1A]">
+              PichiPie Admin Portal
+            </h2>
+            <p className="text-xs text-[#767168] mt-1">
+              Sign in with your administrator credentials
+            </p>
           </div>
         </div>
 
-        {/* Error Alert */}
         {error && (
-          <div className="p-3.5 bg-rose-500/10 border border-rose-500/40 rounded-2xl flex items-start gap-2 text-xs text-rose-300">
-            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+          <div className="p-3 bg-[#FEF2F2] border border-[#B91C1C]/25 rounded-xl flex items-start gap-2 text-xs text-[#B91C1C]">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
 
-        {/* Login Form */}
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label className="text-xs font-bold text-slate-300 block mb-1">Admin Email Address *</label>
+            <label className="text-xs font-medium text-[#1A1A1A] block mb-1">
+              Admin Email
+            </label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter registered admin email..."
-              className="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-xs text-white focus:outline-none focus:border-pink-500"
+              placeholder="admin@pichipie.com"
+              className="w-full bg-[#FAF8F5] border border-[#1A1A1A]/15 rounded-xl px-4 py-2.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#9E2A2B]"
             />
           </div>
 
           <div>
-            <label className="text-xs font-bold text-slate-300 block mb-1">Security Password *</label>
+            <label className="text-xs font-medium text-[#1A1A1A] block mb-1">Password</label>
             <div className="relative">
               <input
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter security password..."
-                className="w-full bg-slate-950 border border-slate-800 rounded-2xl pl-4 pr-10 py-3 text-xs text-white focus:outline-none focus:border-pink-500 font-mono"
+                placeholder="Enter password"
+                className="w-full bg-[#FAF8F5] border border-[#1A1A1A]/15 rounded-xl pl-4 pr-10 py-2.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#9E2A2B] font-mono"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 cursor-pointer"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#767168] hover:text-[#1A1A1A] cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -253,26 +242,30 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({ children, onExitAd
             <PasswordStrengthIndicator password={password} />
           </div>
 
-          <div className="pt-2">
-            <Button variant="primary" size="lg" type="submit" disabled={loading} className="w-full shadow-xl shadow-purple-600/30 cursor-pointer font-black">
-              <span>{loading ? 'Authenticating...' : 'Unlock Admin Portal'}</span>
-              <ArrowRight className="w-4 h-4 text-cyan-300" />
-            </Button>
-          </div>
+          <Button
+            variant="primary"
+            size="lg"
+            type="submit"
+            disabled={loading}
+            className="w-full"
+            icon={<ArrowRight className="w-4 h-4" />}
+          >
+            {loading ? 'Authenticating...' : 'Unlock Admin Portal'}
+          </Button>
         </form>
 
         {onExitAdmin && (
-          <div className="pt-2 text-center">
+          <div className="pt-1 text-center">
             <button
+              type="button"
               onClick={onExitAdmin}
-              className="text-xs font-bold text-slate-500 hover:text-slate-300 transition-colors cursor-pointer"
+              className="text-xs font-medium text-[#767168] hover:text-[#1A1A1A] transition-colors cursor-pointer"
             >
-              ← Cancel & Return to Public Store
+              Return to Public Storefront
             </button>
           </div>
         )}
-
-      </motion.div>
+      </div>
     </div>
   );
 };
