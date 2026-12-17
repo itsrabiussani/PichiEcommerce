@@ -1,8 +1,21 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { useCart } from '../context/CartContext';
 import { I18N } from '../constants/i18n';
-import { X, Trash2, Plus, Minus, ArrowRight, ShoppingBag, Gift, Sparkles, ShieldCheck, Truck, RefreshCw, Zap, Lock } from 'lucide-react';
+import { optimizeImageUrl } from '../lib/image';
+import {
+  X,
+  Trash2,
+  Plus,
+  Minus,
+  ArrowRight,
+  ShoppingBag,
+  Gift,
+  ShieldCheck,
+  Truck,
+  RefreshCw,
+  Lock,
+} from 'lucide-react';
 import { Button } from './ui/Button';
 
 interface CartDrawerProps {
@@ -16,19 +29,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onClose,
   onNavigateToCheckout,
 }) => {
-  const { 
-    cartItems, 
-    updateQuantity, 
-    removeFromCart, 
-    cartSubtotal, 
-    cartCount, 
+  const {
+    cartItems,
+    updateQuantity,
+    removeFromCart,
+    cartSubtotal,
+    cartCount,
     addToCart,
     isGift,
     giftBoxFee,
     giftMsg,
     setIsGift,
     setGiftBoxFee,
-    setGiftMsg
+    setGiftMsg,
   } = useCart();
 
   if (!isOpen) return null;
@@ -36,32 +49,47 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const freeDeliveryThreshold = 2000;
   const remainingForFreeDelivery = Math.max(0, freeDeliveryThreshold - cartSubtotal);
   const deliveryProgressPct = Math.min(100, Math.round((cartSubtotal / freeDeliveryThreshold) * 100));
+  const deliveryFee = cartSubtotal >= 2000 ? 0 : 120;
+  const grandTotal = cartSubtotal + giftBoxFee + deliveryFee;
 
-  // Dynamic Smart Cross-Sell Engine: detects items in cart and recommends matching items!
   const getSmartRecommendations = () => {
-    const hasSaree = cartItems.some(i => i.product?.category_id === 'sub-11' || i.combo?.included_items?.some(x => x.toLowerCase().includes('saree')));
-    const hasCosmetics = cartItems.some(i => i.product?.category_id === 'sub-13' || i.product?.category_id === 'sub-14' || i.product?.category_id === 'sub-15');
-    const hasMens = cartItems.some(i => i.product?.category_id === 'sub-21' || i.product?.category_id === 'sub-22' || i.product?.category_id === 'sub-23');
-    const hasTech = cartItems.some(i => i.product?.category_id?.includes('sub-3'));
+    const hasSaree = cartItems.some(
+      (i) =>
+        i.product?.category_id === 'sub-11' ||
+        i.combo?.included_items?.some((x) => x.toLowerCase().includes('saree'))
+    );
+    const hasCosmetics = cartItems.some(
+      (i) =>
+        i.product?.category_id === 'sub-13' ||
+        i.product?.category_id === 'sub-14' ||
+        i.product?.category_id === 'sub-15'
+    );
+    const hasMens = cartItems.some(
+      (i) =>
+        i.product?.category_id === 'sub-21' ||
+        i.product?.category_id === 'sub-22' ||
+        i.product?.category_id === 'sub-23'
+    );
+    const hasTech = cartItems.some((i) => i.product?.category_id?.includes('sub-3'));
 
     if (hasSaree) {
       return [
         {
           id: 'p-3',
           name: '24-Pcs Reshmi Crimson Glass Churi Set',
-          reason: '🌸 Perfect match for your Saree',
+          reason: 'Pairs with Dhakai Sarees',
           price: 350,
-          image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=800&q=80',
-          catId: 'sub-12'
+          image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908',
+          catId: 'sub-12',
         },
         {
           id: 'p-4',
           name: 'Matte Velvet Liquid Lipstick',
-          reason: '💄 Festive Makeup Finish',
+          reason: 'Festive Makeup Finish',
           price: 380,
-          image: 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=800&q=80',
-          catId: 'sub-13'
-        }
+          image: 'https://images.unsplash.com/photo-1586495777744-4413f21062fa',
+          catId: 'sub-13',
+        },
       ];
     }
 
@@ -70,19 +98,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {
           id: 'p-5',
           name: 'Jet Black Waterproof Gel Eyeliner Pen',
-          reason: '👁️ Complements your Makeup',
+          reason: 'Complements Eye Makeup',
           price: 290,
-          image: 'https://images.unsplash.com/photo-1631214524020-7e18db9a8f92?auto=format&fit=crop&w=800&q=80',
-          catId: 'sub-14'
+          image: 'https://images.unsplash.com/photo-1631214524020-7e18db9a8f92',
+          catId: 'sub-14',
         },
         {
           id: 'p-3',
           name: '24-Pcs Reshmi Crimson Glass Churi Set',
-          reason: '✨ Match with Festive Look',
+          reason: 'Festive Bangle Pairing',
           price: 350,
-          image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=800&q=80',
-          catId: 'sub-12'
-        }
+          image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908',
+          catId: 'sub-12',
+        },
       ];
     }
 
@@ -91,19 +119,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {
           id: 'p-7',
           name: 'Full-Grain Genuine Leather Formal Belt',
-          reason: '👔 Essential Executive Pair',
+          reason: 'Menswear Pairing',
           price: 750,
-          image: 'https://images.unsplash.com/photo-1624222247344-550fb60583dc?auto=format&fit=crop&w=800&q=80',
-          catId: 'sub-23'
+          image: 'https://images.unsplash.com/photo-1624222247344-550fb60583dc',
+          catId: 'sub-23',
         },
         {
           id: 'p-8',
           name: 'Polarized UV400 Sunglasses',
-          reason: '🕶️ Complete Executive Look',
+          reason: 'Daytime Finish',
           price: 950,
-          image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80',
-          catId: 'sub-24'
-        }
+          image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083',
+          catId: 'sub-24',
+        },
       ];
     }
 
@@ -112,126 +140,131 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {
           id: 'p-9',
           name: '4000mAh Silent Rechargeable Desk Fan',
-          reason: '⚡ Pair with your Charger',
+          reason: 'Pairs with 65W Charger',
           price: 1250,
-          image: 'https://images.unsplash.com/photo-1618941721653-968944510006?auto=format&fit=crop&w=800&q=80',
-          catId: 'sub-32'
+          image: 'https://images.unsplash.com/photo-1618941721653-968944510006',
+          catId: 'sub-32',
         },
         {
           id: 'p-10',
           name: 'Solar Outdoor Waterproof Motion Light',
-          reason: '💡 Smart Energy Add-On',
+          reason: 'Everyday Utility Add-On',
           price: 680,
-          image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80',
-          catId: 'sub-33'
-        }
+          image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c',
+          catId: 'sub-33',
+        },
       ];
     }
 
-    // Default curated cross-sells
     return [
       {
         id: 'p-3',
         name: 'Crimson Glass Churi Set (24 Pcs)',
-        reason: '🔥 Top Trending BD Accessory',
+        reason: 'Popular BD Accessory',
         price: 350,
-        image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=800&q=80',
-        catId: 'sub-12'
+        image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908',
+        catId: 'sub-12',
       },
       {
         id: 'p-4',
         name: 'Matte Velvet Liquid Lipstick',
-        reason: '💄 16hr Transfer-Proof Best Seller',
+        reason: '16hr Transfer-Proof',
         price: 380,
-        image: 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=800&q=80',
-        catId: 'sub-13'
-      }
+        image: 'https://images.unsplash.com/photo-1586495777744-4413f21062fa',
+        catId: 'sub-13',
+      },
     ];
   };
 
   const smartRecommendations = getSmartRecommendations();
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden flex">
-      
-      {/* Background Overlay Backdrop */}
-      <motion.div
+    <div className="fixed inset-0 z-50 overflow-hidden flex justify-end">
+      {/* Backdrop */}
+      <m.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="absolute inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity"
+        className="absolute inset-0 bg-[#1A1A1A]/45"
         onClick={onClose}
       />
 
-      {/* Left Glassmorphic Summary & Smart Recommendations Panel (Desktop) */}
-      <div className="relative z-10 hidden md:flex flex-col justify-between p-8 max-w-lg w-full bg-slate-950/40 border-r border-white/10 backdrop-blur-xl pointer-events-auto">
+      {/* Left Companion Recommendations Panel (Desktop) */}
+      <div className="relative z-10 hidden md:flex flex-col justify-between p-7 max-w-sm w-full bg-[#F3EFE8] border-r border-[#1A1A1A]/10 pointer-events-auto">
         <div className="space-y-6">
-          
-          {/* Header & Brand */}
-          <div className="flex items-center justify-between pb-4 border-b border-slate-800">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-500 to-pink-500 p-0.5 shadow-md">
-                <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
-                  <Sparkles className="w-4 h-4 text-pink-400" />
-                </div>
-              </div>
-              <span className="text-base font-black text-white">
-                Pichi<span className="text-gradient-neon">Pie Perks</span>
-              </span>
-            </div>
-            <span className="text-[10px] font-bold text-cyan-400 bg-cyan-950/80 border border-cyan-500/30 px-2.5 py-1 rounded-full">
-              BD EXPRESS CART
+          <div className="flex items-center justify-between pb-4 border-b border-[#1A1A1A]/10">
+            <span className="font-serif text-lg font-semibold text-[#1A1A1A]">
+              Pichi<span className="text-[#9E2A2B]">Pie</span> Bag
+            </span>
+            <span className="text-[11px] font-medium text-[#4A4742] bg-white border border-[#1A1A1A]/10 px-2.5 py-1 rounded-md">
+              BD Express
             </span>
           </div>
 
-          {/* Dynamic Free Delivery Progress Bar */}
-          <div className="p-4 rounded-2xl bg-slate-900/90 border border-purple-500/30 space-y-2 shadow-xl">
-            <div className="flex items-center justify-between text-xs font-bold">
-              <span className="text-white flex items-center gap-1.5">
-                <Truck className="w-4 h-4 text-cyan-400" />
-                <span>Express Delivery status</span>
+          {/* Free Delivery Progress */}
+          <div className="p-4 rounded-xl bg-white border border-[#1A1A1A]/10 space-y-2">
+            <div className="flex items-center justify-between text-xs font-medium">
+              <span className="text-[#1A1A1A] inline-flex items-center gap-1.5">
+                <Truck className="w-4 h-4 text-[#9E2A2B]" aria-hidden="true" />
+                <span>Free delivery threshold</span>
               </span>
-              <span className="text-emerald-400 font-black">
-                {remainingForFreeDelivery === 0 ? 'FREE DELIVERY UNLOCKED! 🎉' : `Add ${I18N.formatBDT(remainingForFreeDelivery)} more`}
+              <span className="text-[#1F6F50] font-semibold tabular-nums">
+                {remainingForFreeDelivery === 0
+                  ? 'Unlocked'
+                  : `Add ${I18N.formatBDT(remainingForFreeDelivery)}`}
               </span>
             </div>
-            <div className="w-full h-2 rounded-full bg-slate-950 overflow-hidden border border-slate-800">
+            <div className="w-full h-1.5 rounded-full bg-[#EAE4DA] overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 rounded-full transition-all duration-500"
+                className="h-full bg-[#1F6F50] rounded-full transition-[width] duration-300"
                 style={{ width: `${deliveryProgressPct}%` }}
               />
             </div>
-            <p className="text-[10px] text-slate-400">
-              Orders over {I18N.formatBDT(2000)} qualify for 100% Free Home Delivery across all 8 Divisions.
+            <p className="text-[11px] text-[#767168]">
+              Orders over {I18N.formatBDT(2000)} qualify for free nationwide delivery.
             </p>
           </div>
 
-          {/* Dynamic Cart-Aware Recommended Add-Ons */}
-          <div className="space-y-3 pt-2">
-            <div className="flex items-center justify-between">
-              <h4 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-1.5">
-                <Zap className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-                <span>Pairs Perfectly With Your Cart:</span>
-              </h4>
-              <span className="text-[10px] font-bold text-pink-400 animate-pulse">Smart Match</span>
-            </div>
+          {/* Cross-Sell Add-Ons */}
+          <div className="space-y-3">
+            <h4 className="text-xs font-semibold text-[#1A1A1A]">Recommended Pairings</h4>
 
             <div className="space-y-2.5">
               {smartRecommendations.map((item) => (
                 <div
                   key={item.id}
-                  className="p-3 rounded-2xl bg-slate-900/90 border border-purple-500/30 flex items-center justify-between gap-3 shadow-md hover:border-pink-500/60 transition-colors"
+                  className="p-3 rounded-xl bg-white border border-[#1A1A1A]/10 flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center gap-3">
-                    <img src={item.image} alt={item.name} className="w-12 h-12 rounded-xl object-cover border border-slate-800 shrink-0" />
-                    <div>
-                      <span className="text-[9px] font-black text-cyan-300 block">{item.reason}</span>
-                      <h5 className="text-xs font-bold text-white line-clamp-1">{item.name}</h5>
-                      <span className="text-xs font-black text-pink-400">{I18N.formatBDT(item.price)}</span>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img
+                      src={optimizeImageUrl(item.image, 120, 75)}
+                      alt={item.name}
+                      className="w-12 h-12 rounded-lg object-cover bg-[#F3EFE8] shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-medium text-[#9E2A2B] block truncate">
+                        {item.reason}
+                      </span>
+                      <h5 className="text-xs font-semibold text-[#1A1A1A] line-clamp-1">
+                        {item.name}
+                      </h5>
+                      <span className="text-xs font-semibold text-[#4A4742] tabular-nums">
+                        {I18N.formatBDT(item.price)}
+                      </span>
                     </div>
                   </div>
                   <button
+                    type="button"
                     onClick={() => {
+                      const variant = {
+                        id: `v-${item.id}`,
+                        product_id: item.id,
+                        sku: item.id,
+                        attributes: {},
+                        price_override: null,
+                        stock_qty: 20,
+                        created_at: new Date().toISOString(),
+                      };
                       addToCart(
                         {
                           id: item.id,
@@ -243,296 +276,279 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           category_id: item.catId,
                           status: 'active',
                           created_at: new Date().toISOString(),
-                          variants: [{ id: `v-${item.id}`, product_id: item.id, sku: item.id, attributes: {}, price_override: null, stock_qty: 20, created_at: new Date().toISOString() }]
+                          variants: [variant],
                         },
-                        { id: `v-${item.id}`, product_id: item.id, sku: item.id, attributes: {}, price_override: null, stock_qty: 20, created_at: new Date().toISOString() },
+                        variant,
                         1
                       );
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white text-[11px] font-black shadow-md transition-all cursor-pointer shrink-0 active:scale-95"
+                    className="px-3 py-1.5 rounded-lg bg-[#1A1A1A] hover:bg-[#9E2A2B] text-[#FAF8F5] text-[11px] font-semibold transition-colors cursor-pointer shrink-0"
                   >
-                    + Add
+                    Add
                   </button>
                 </div>
               ))}
             </div>
           </div>
-
         </div>
 
-        {/* Guarantees Strip */}
-        <div className="grid grid-cols-2 gap-3 pt-6 border-t border-slate-800 text-[11px] font-bold text-slate-300">
-          <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
-            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>100% Genuine BD Stock</span>
+        <div className="grid grid-cols-2 gap-3 pt-6 border-t border-[#1A1A1A]/10 text-[11px] text-[#4A4742]">
+          <div className="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-[#1A1A1A]/10">
+            <ShieldCheck className="w-4 h-4 text-[#1F6F50] shrink-0" aria-hidden="true" />
+            <span>Genuine Stock</span>
           </div>
-          <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
-            <RefreshCw className="w-4 h-4 text-cyan-400 shrink-0" />
-            <span>7-Day Easy Exchange</span>
+          <div className="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-[#1A1A1A]/10">
+            <RefreshCw className="w-4 h-4 text-[#9E2A2B] shrink-0" aria-hidden="true" />
+            <span>7-Day Exchange</span>
           </div>
         </div>
       </div>
 
-      {/* Right Slide-Over Drawer Container */}
-      <div className="relative z-20 flex-1 flex justify-end">
-        <motion.div
-          initial={{ x: '100%' }}
-          animate={{ x: 0 }}
-          exit={{ x: '100%' }}
-          transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-          className="w-full max-w-md bg-slate-900 border-l border-slate-800 shadow-2xl flex flex-col justify-between"
-        >
-          
-          {/* Header */}
-          <div className="p-6 border-b border-slate-800 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <ShoppingBag className="w-5 h-5 text-pink-400" />
-              <h2 className="text-lg font-black text-white">{I18N.cart.title} ({cartCount})</h2>
-            </div>
-            <button
-              onClick={onClose}
-              className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition-colors cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
+      {/* Main Slide-Over Drawer */}
+      <m.div
+        initial={{ x: '100%' }}
+        animate={{ x: 0 }}
+        exit={{ x: '100%' }}
+        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-20 w-full max-w-md bg-[#FAF8F5] border-l border-[#1A1A1A]/15 shadow-2xl flex flex-col justify-between"
+      >
+        {/* Header */}
+        <div className="p-5 sm:p-6 border-b border-[#1A1A1A]/10 bg-white flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <ShoppingBag className="w-5 h-5 text-[#9E2A2B]" aria-hidden="true" />
+            <h2 className="font-serif text-lg font-semibold text-[#1A1A1A] tabular-nums">
+              Shopping Bag ({cartCount})
+            </h2>
           </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close shopping bag"
+            className="p-2 text-[#4A4742] hover:text-[#1A1A1A] rounded-lg hover:bg-[#F3EFE8] transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
 
-          {/* Cart Items List with AnimatePresence */}
-          <div className="flex-1 overflow-y-auto p-6 space-y-4">
-            {cartItems.length === 0 ? (
-              <div className="text-center py-16 text-slate-400 space-y-3">
-                <ShoppingBag className="w-12 h-12 stroke-1 text-slate-600 mx-auto" />
-                <p className="text-sm font-bold text-white">{I18N.cart.emptyTitle}</p>
-                <p className="text-xs text-slate-400">{I18N.cart.emptyDesc}</p>
-              </div>
-            ) : (
-              <AnimatePresence>
-                {cartItems.map((item, idx) => {
-                  const isCombo = Boolean(item.combo);
-                  const name = isCombo ? item.combo!.name : item.product!.name;
-                  const price = isCombo
-                    ? item.combo!.combo_price
-                    : item.variant?.price_override ?? item.product!.base_price ?? 0;
-                  const image = isCombo
-                    ? item.combo!.image_url
-                    : item.product?.images[0];
-                  const attributesStr =
-                    !isCombo && item.variant
-                      ? Object.entries(item.variant.attributes)
-                          .map(([k, v]) => `${k}: ${v}`)
-                          .join(' | ')
-                      : '';
+        {/* Cart Items */}
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-3.5">
+          {cartItems.length === 0 ? (
+            <div className="text-center py-16 space-y-3">
+              <ShoppingBag className="w-10 h-10 stroke-1 text-[#767168] mx-auto" />
+              <p className="font-serif text-lg font-semibold text-[#1A1A1A]">
+                {I18N.cart.emptyTitle}
+              </p>
+              <p className="text-xs text-[#767168] max-w-xs mx-auto">{I18N.cart.emptyDesc}</p>
+            </div>
+          ) : (
+            <AnimatePresence>
+              {cartItems.map((item, idx) => {
+                const isCombo = Boolean(item.combo);
+                const name = isCombo ? item.combo!.name : item.product!.name;
+                const price = isCombo
+                  ? item.combo!.combo_price
+                  : item.variant?.price_override ?? item.product!.base_price ?? 0;
+                const image = isCombo ? item.combo!.image_url : item.product?.images[0];
+                const attributesStr =
+                  !isCombo && item.variant
+                    ? Object.entries(item.variant.attributes)
+                        .map(([k, v]) => `${k}: ${v}`)
+                        .join(' · ')
+                    : '';
 
-                  return (
-                    <motion.div
-                      key={idx}
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -100, height: 0 }}
-                      transition={{ duration: 0.3 }}
-                      className="p-4 bg-slate-950/60 rounded-2xl border border-slate-800/80 flex gap-4 relative group overflow-hidden"
-                    >
-                      <img
-                        src={image || 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=800&q=80'}
-                        alt={name}
-                        className="w-16 h-16 rounded-xl object-cover bg-slate-900 border border-slate-800 shrink-0"
-                      />
+                return (
+                  <m.div
+                    key={idx}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.18 }}
+                    className="p-3.5 bg-white rounded-xl border border-[#1A1A1A]/10 flex gap-3.5 relative"
+                  >
+                    <img
+                      src={optimizeImageUrl(image, 160, 75)}
+                      alt={name}
+                      className="w-16 h-16 rounded-lg object-cover bg-[#F3EFE8] shrink-0"
+                    />
 
-                      <div className="flex-1 flex flex-col justify-between">
-                        <div>
-                          <div className="flex items-center justify-between">
-                            <h4 className="text-xs font-bold text-white line-clamp-1 pr-6">
-                              {name}
-                            </h4>
-                            <button
-                              onClick={() => removeFromCart(idx)}
-                              className="text-slate-500 hover:text-rose-400 transition-colors absolute top-4 right-4 cursor-pointer"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-
-                          {isCombo ? (
-                            <div className="text-[11px] font-bold text-pink-400 flex items-center gap-1 mt-0.5">
-                              <Gift className="w-3 h-3 text-cyan-400" /> Combo Package
-                            </div>
-                          ) : (
-                            attributesStr && (
-                              <p className="text-[11px] text-slate-400 mt-0.5">{attributesStr}</p>
-                            )
-                          )}
+                    <div className="flex-1 flex flex-col justify-between min-w-0">
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <h4 className="text-xs font-semibold text-[#1A1A1A] line-clamp-1 pr-6">
+                            {name}
+                          </h4>
+                          <button
+                            type="button"
+                            onClick={() => removeFromCart(idx)}
+                            aria-label={`Remove ${name}`}
+                            className="text-[#767168] hover:text-[#B91C1C] transition-colors absolute top-3.5 right-3.5 cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
                         </div>
 
-                        <div className="flex items-center justify-between mt-3">
-                          <span className="text-sm font-black text-white text-gradient-neon">
-                            {I18N.formatBDT(price * item.quantity)}
-                          </span>
-
-                          <div className="flex items-center bg-slate-900 border border-slate-800 rounded-lg">
-                            <button
-                              onClick={() => updateQuantity(idx, -1)}
-                              className="p-1 text-slate-400 hover:text-white cursor-pointer"
-                            >
-                              <Minus className="w-3 h-3" />
-                            </button>
-                            <span className="px-2 text-xs font-bold text-white">
-                              {item.quantity}
-                            </span>
-                            <button
-                              onClick={() => updateQuantity(idx, 1)}
-                              className="p-1 text-slate-400 hover:text-white cursor-pointer"
-                            >
-                              <Plus className="w-3 h-3" />
-                            </button>
+                        {isCombo ? (
+                          <div className="text-[11px] font-medium text-[#9E2A2B] inline-flex items-center gap-1 mt-0.5">
+                            <Gift className="w-3 h-3" aria-hidden="true" />
+                            <span>Combo Package</span>
                           </div>
+                        ) : (
+                          attributesStr && (
+                            <p className="text-[11px] text-[#767168] mt-0.5">{attributesStr}</p>
+                          )
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between mt-3">
+                        <span className="text-sm font-semibold text-[#1A1A1A] tabular-nums">
+                          {I18N.formatBDT(price * item.quantity)}
+                        </span>
+
+                        <div className="flex items-center bg-[#FAF8F5] border border-[#1A1A1A]/12 rounded-lg">
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(idx, -1)}
+                            aria-label="Decrease quantity"
+                            className="p-1.5 text-[#4A4742] hover:text-[#1A1A1A] cursor-pointer"
+                          >
+                            <Minus className="w-3 h-3" />
+                          </button>
+                          <span className="px-2.5 text-xs font-semibold text-[#1A1A1A] tabular-nums">
+                            {item.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(idx, 1)}
+                            aria-label="Increase quantity"
+                            className="p-1.5 text-[#4A4742] hover:text-[#1A1A1A] cursor-pointer"
+                          >
+                            <Plus className="w-3 h-3" />
+                          </button>
                         </div>
                       </div>
-                    </motion.div>
-                  );
-                })}
-              </AnimatePresence>
-            )}
-          </div>
-
-          {/* Footer Summary */}
-          {cartItems.length > 0 && (
-            <div className="p-6 bg-slate-950/80 border-t border-slate-800 space-y-4">
-              {/* Gift & Packaging Custom Options */}
-              <div className="p-4 rounded-2xl bg-slate-900/90 border border-purple-500/30 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold text-white flex items-center gap-1.5">
-                    <Gift className="w-4 h-4 text-pink-400" /> Order Purpose:
-                  </span>
-                  <div className="flex items-center bg-slate-950 border border-slate-800 p-0.5 rounded-xl text-[10px] font-black">
-                    <button
-                      type="button"
-                      onClick={() => setIsGift(false)}
-                      className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                        !isGift ? 'bg-purple-600 text-white shadow-md' : 'text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      For Myself 🙋‍♂️
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setIsGift(true)}
-                      className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                        isGift ? 'bg-gradient-to-r from-pink-600 to-purple-600 text-white shadow-md' : 'text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      Send as a Gift 🎁
-                    </button>
-                  </div>
-                </div>
-
-                {/* Gift Box Options */}
-                {isGift && (
-                  <div className="space-y-2 pt-2 border-t border-slate-800/80">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Select Gift Box Packaging:</span>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setGiftBoxFee(0)}
-                        className={`p-2 rounded-xl border text-[10px] font-bold text-center transition-all cursor-pointer ${
-                          giftBoxFee === 0
-                            ? 'bg-purple-600/30 border-purple-500 text-white'
-                            : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
-                        }`}
-                      >
-                        <span className="block font-black">Standard</span>
-                        <span className="text-[9px] text-emerald-400">FREE</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setGiftBoxFee(50)}
-                        className={`p-2 rounded-xl border text-[10px] font-bold text-center transition-all cursor-pointer ${
-                          giftBoxFee === 50
-                            ? 'bg-pink-600/30 border-pink-500 text-white'
-                            : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
-                        }`}
-                      >
-                        <span className="block font-black">Ribbon Box</span>
-                        <span className="text-[9px] text-pink-300">+৳50</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setGiftBoxFee(150)}
-                        className={`p-2 rounded-xl border text-[10px] font-bold text-center transition-all cursor-pointer ${
-                          giftBoxFee === 150
-                            ? 'bg-amber-600/30 border-amber-500 text-white'
-                            : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
-                        }`}
-                      >
-                        <span className="block font-black">Luxury Velvet</span>
-                        <span className="text-[9px] text-amber-300">+৳150</span>
-                      </button>
                     </div>
-
-                    {/* Custom Gift Greeting Card Message */}
-                    <div className="pt-1">
-                      <label className="text-[10px] font-bold text-slate-400 block mb-1">Custom Greeting Card Message (Optional):</label>
-                      <textarea
-                        rows={2}
-                        placeholder="Write a warm personalized message to be printed on the gift card..."
-                        value={giftMsg}
-                        onChange={(e) => setGiftMsg(e.target.value)}
-                        className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-pink-500"
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-2 text-xs text-slate-300">
-                <div className="flex justify-between">
-                  <span>{I18N.cart.subtotal}</span>
-                  <span className="font-bold text-white">{I18N.formatBDT(cartSubtotal)}</span>
-                </div>
-                {giftBoxFee > 0 && (
-                  <div className="flex justify-between text-pink-400 font-bold">
-                    <span>Gift Packaging Fee</span>
-                    <span>+{I18N.formatBDT(giftBoxFee)}</span>
-                  </div>
-                )}
-                <div className="flex justify-between">
-                  <span>Delivery (Inside BD)</span>
-                  <span className="font-bold text-emerald-400">
-                    {cartSubtotal >= 2000 ? 'FREE' : '৳120'}
-                  </span>
-                </div>
-                <div className="flex justify-between pt-2 border-t border-slate-800 text-sm font-black text-white">
-                  <span>{I18N.cart.total}</span>
-                  <span className="text-gradient-neon">
-                    {I18N.formatBDT(cartSubtotal + giftBoxFee + (cartSubtotal >= 2000 ? 0 : 120))}
-                  </span>
-                </div>
-              </div>
-
-              <Button
-                variant="primary"
-                size="lg"
-                className="w-full shadow-[0_0_30px_rgba(236,72,153,0.35)] font-black text-sm cursor-pointer"
-                onClick={() => {
-                  onClose();
-                  onNavigateToCheckout();
-                }}
-              >
-                <div className="flex items-center justify-between w-full">
-                  <span className="flex items-center gap-2">
-                    <Lock className="w-4 h-4 text-cyan-300" />
-                    <span>{I18N.cart.checkoutBtn}</span>
-                  </span>
-                  <span className="bg-white/20 text-white font-mono px-3 py-1 rounded-full text-xs font-black shadow-inner flex items-center gap-1.5">
-                    {I18N.formatBDT(cartSubtotal >= 2000 ? cartSubtotal : cartSubtotal + 120)}
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-              </Button>
-            </div>
+                  </m.div>
+                );
+              })}
+            </AnimatePresence>
           )}
-        </motion.div>
-      </div>
+        </div>
 
+        {/* Footer Summary */}
+        {cartItems.length > 0 && (
+          <div className="p-5 sm:p-6 bg-white border-t border-[#1A1A1A]/10 space-y-4">
+            <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#1A1A1A]/10 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[#1A1A1A] inline-flex items-center gap-1.5">
+                  <Gift className="w-3.5 h-3.5 text-[#9E2A2B]" aria-hidden="true" />
+                  <span>Order purpose</span>
+                </span>
+                <div className="flex items-center bg-white border border-[#1A1A1A]/12 p-0.5 rounded-lg text-[11px] font-medium">
+                  <button
+                    type="button"
+                    onClick={() => setIsGift(false)}
+                    className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                      !isGift ? 'bg-[#1A1A1A] text-[#FAF8F5]' : 'text-[#4A4742]'
+                    }`}
+                  >
+                    Personal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsGift(true)}
+                    className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                      isGift ? 'bg-[#9E2A2B] text-[#FAF8F5]' : 'text-[#4A4742]'
+                    }`}
+                  >
+                    Gift
+                  </button>
+                </div>
+              </div>
+
+              {isGift && (
+                <div className="space-y-2.5 pt-2 border-t border-[#1A1A1A]/10">
+                  <span className="text-[11px] font-medium text-[#767168] block">
+                    Gift packaging
+                  </span>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {[
+                      { fee: 0, label: 'Standard', priceLabel: 'Free' },
+                      { fee: 50, label: 'Ribbon Box', priceLabel: '+৳50' },
+                      { fee: 150, label: 'Velvet Box', priceLabel: '+৳150' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.fee}
+                        type="button"
+                        onClick={() => setGiftBoxFee(opt.fee)}
+                        className={`p-2 rounded-lg border text-[11px] text-center transition-colors cursor-pointer ${
+                          giftBoxFee === opt.fee
+                            ? 'bg-[#1A1A1A] border-[#1A1A1A] text-[#FAF8F5]'
+                            : 'bg-white border-[#1A1A1A]/12 text-[#4A4742]'
+                        }`}
+                      >
+                        <span className="block font-semibold">{opt.label}</span>
+                        <span className="text-[10px] opacity-80 tabular-nums">{opt.priceLabel}</span>
+                      </button>
+                    ))}
+                  </div>
+
+                  <textarea
+                    rows={2}
+                    placeholder="Optional greeting card message"
+                    value={giftMsg}
+                    onChange={(e) => setGiftMsg(e.target.value)}
+                    className="w-full bg-white border border-[#1A1A1A]/12 rounded-lg p-2 text-xs text-[#1A1A1A] placeholder-[#767168] focus:outline-none focus:border-[#9E2A2B]"
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-1.5 text-xs text-[#4A4742] tabular-nums">
+              <div className="flex justify-between">
+                <span>{I18N.cart.subtotal}</span>
+                <span className="font-semibold text-[#1A1A1A]">{I18N.formatBDT(cartSubtotal)}</span>
+              </div>
+              {giftBoxFee > 0 && (
+                <div className="flex justify-between text-[#9E2A2B] font-medium">
+                  <span>Gift packaging</span>
+                  <span>+{I18N.formatBDT(giftBoxFee)}</span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span>Delivery (Bangladesh)</span>
+                <span className="font-semibold text-[#1F6F50]">
+                  {deliveryFee === 0 ? 'Free' : I18N.formatBDT(deliveryFee)}
+                </span>
+              </div>
+              <div className="flex justify-between pt-2 border-t border-[#1A1A1A]/10 text-sm font-semibold text-[#1A1A1A]">
+                <span>{I18N.cart.total}</span>
+                <span>{I18N.formatBDT(grandTotal)}</span>
+              </div>
+            </div>
+
+            <Button
+              variant="primary"
+              size="lg"
+              className="w-full justify-between"
+              onClick={() => {
+                onClose();
+                onNavigateToCheckout();
+              }}
+            >
+              <span className="inline-flex items-center justify-between w-full gap-4">
+                <span className="inline-flex items-center gap-2">
+                  <Lock className="w-4 h-4" aria-hidden="true" />
+                  <span>{I18N.cart.checkoutBtn}</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 tabular-nums">
+                  <span>{I18N.formatBDT(grandTotal)}</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </span>
+              </span>
+            </Button>
+          </div>
+        )}
+      </m.div>
     </div>
   );
 };

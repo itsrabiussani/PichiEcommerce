@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { m } from 'framer-motion';
 import { ProductWithVariants, ProductVariant } from '../types/database';
 import { I18N } from '../constants/i18n';
 import { getProductReviewSummary } from '../lib/supabase';
-import { X, Layers, ShoppingBag, Check, ShieldCheck, Truck, RefreshCw, Sparkles, Star, Zap, MapPin } from 'lucide-react';
+import { optimizeImageUrl } from '../lib/image';
+import { X, ShoppingBag, Check, ShieldCheck, Truck, Star } from 'lucide-react';
 import { Button } from './ui/Button';
-import { motion, AnimatePresence } from 'framer-motion';
 
 interface ProductDetailModalProps {
   product: ProductWithVariants | null;
@@ -29,7 +30,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
       attributes: {},
       price_override: null,
       stock_qty: 50,
-      created_at: new Date().toISOString()
+      created_at: new Date().toISOString(),
     }
   );
 
@@ -51,131 +52,116 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     const found = product.variants.find((v) =>
       Object.entries(selectedAttrs).every(([key, val]) => v.attributes[key] === val)
     );
-    if (found) {
-      setSelectedVariant(found);
-    }
+    if (found) setSelectedVariant(found);
   }, [selectedAttrs, product]);
 
   const currentPrice = selectedVariant.price_override ?? product.base_price;
   const originalPrice = Math.round(currentPrice * 1.25);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
-      
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#1A1A1A]/45 overflow-y-auto">
+      <m.div
+        initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.95 }}
-        className="relative w-full max-w-4xl bg-slate-900 border border-purple-500/30 rounded-3xl shadow-2xl overflow-hidden flex flex-col my-auto border-glow"
+        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+        className="relative w-full max-w-4xl bg-white border border-[#1A1A1A]/15 rounded-2xl shadow-2xl overflow-hidden flex flex-col my-auto"
       >
-        {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 z-30 p-2.5 text-slate-400 hover:text-white bg-slate-950/80 hover:bg-slate-950 rounded-full border border-slate-800 hover:border-pink-500/50 transition-all shadow-xl cursor-pointer"
+          aria-label="Close product preview"
+          className="absolute top-4 right-4 z-30 p-2 text-[#4A4742] hover:text-[#1A1A1A] bg-white border border-[#1A1A1A]/15 rounded-full transition-colors cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 max-h-[85vh] overflow-y-auto scrollbar-thin">
-          
-          {/* LEFT: IMAGE GALLERY */}
-          <div className="p-6 bg-slate-950/80 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-800/80 space-y-4">
-            
-            <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 shadow-xl group">
+        <div className="grid grid-cols-1 md:grid-cols-2 max-h-[85vh] overflow-y-auto">
+          <div className="p-6 bg-[#F3EFE8] flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#1A1A1A]/10 space-y-4">
+            <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-white border border-[#1A1A1A]/10">
               <img
-                src={selectedImage || 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=800&q=80'}
+                src={optimizeImageUrl(selectedImage, 640, 80)}
                 alt={product.name}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                className="w-full h-full object-cover"
               />
-
-              <div className="absolute top-3 left-3 bg-gradient-to-r from-red-600 to-pink-600 text-white text-[10px] font-black px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
-                <Zap className="w-3 h-3 text-amber-300 fill-amber-300" />
-                <span>LIMITED FLASH SALE</span>
-              </div>
             </div>
 
-            {/* Thumbnail Gallery */}
             {product.images && product.images.length > 1 && (
-              <div className="flex items-center gap-3 overflow-x-auto pb-1">
+              <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
                 {product.images.map((img, idx) => (
                   <button
                     key={idx}
+                    type="button"
                     onClick={() => setSelectedImage(img)}
-                    className={`w-16 h-16 rounded-xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${
+                    className={`w-16 h-16 rounded-lg overflow-hidden border transition-all shrink-0 cursor-pointer ${
                       selectedImage === img
-                        ? 'border-pink-500 scale-105 shadow-lg shadow-pink-500/30'
-                        : 'border-slate-800 opacity-60 hover:opacity-100'
+                        ? 'border-[#9E2A2B] ring-1 ring-[#9E2A2B]'
+                        : 'border-[#1A1A1A]/12 opacity-70 hover:opacity-100'
                     }`}
                   >
-                    <img src={img} alt="" className="w-full h-full object-cover" />
+                    <img
+                      src={optimizeImageUrl(img, 140, 75)}
+                      alt=""
+                      className="w-full h-full object-cover"
+                    />
                   </button>
                 ))}
               </div>
             )}
 
-            {/* Quality & Logistics Trust Badges */}
-            <div className="pt-4 border-t border-slate-800/80 grid grid-cols-2 gap-3 text-[11px] font-semibold text-slate-300">
-              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-                <Truck className="w-4 h-4 text-cyan-400 shrink-0" />
-                <span>Express BD Delivery</span>
+            <div className="pt-3 border-t border-[#1A1A1A]/10 grid grid-cols-2 gap-3 text-[11px] font-medium text-[#4A4742]">
+              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-[#1A1A1A]/10">
+                <Truck className="w-4 h-4 text-[#9E2A2B] shrink-0" aria-hidden="true" />
+                <span>BD Express Delivery</span>
               </div>
-              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-[#1A1A1A]/10">
+                <ShieldCheck className="w-4 h-4 text-[#1F6F50] shrink-0" aria-hidden="true" />
                 <span>Cash on Delivery</span>
               </div>
             </div>
-
           </div>
 
-          {/* RIGHT: DETAILS & ACTIONS */}
           <div className="p-6 sm:p-8 flex flex-col justify-between space-y-6">
-            
             <div className="space-y-4">
-              
-              {/* Category & Star Rating */}
-              <div className="flex items-center justify-between">
-                <span className="px-3 py-1 rounded-full bg-purple-950/80 border border-purple-500/30 text-purple-300 text-xs font-black uppercase tracking-wider">
-                  {product.category?.name || 'Fashion'}
+              <div className="flex items-center justify-between gap-2 pr-8">
+                <span className="px-2.5 py-1 rounded-md bg-[#F3EFE8] border border-[#1A1A1A]/10 text-[#4A4742] text-[11px] font-medium">
+                  {product.category?.name || 'Collection'}
                 </span>
 
-                <div className="flex items-center gap-1 text-amber-400 text-xs font-bold bg-slate-950 px-2.5 py-1 rounded-full border border-slate-800">
-                  <Star className="w-3.5 h-3.5 fill-amber-400" />
-                  <span>{count > 0 ? `${avgRating} (${count} Reviews)` : 'New Product'}</span>
+                <div className="inline-flex items-center gap-1 text-[#1A1A1A] text-xs font-medium tabular-nums">
+                  <Star className="w-3.5 h-3.5 text-[#B58938] fill-[#B58938]" aria-hidden="true" />
+                  <span>{count > 0 ? `${avgRating} (${count})` : 'New arrival'}</span>
                 </div>
               </div>
 
-              {/* Title */}
-              <h2 className="text-2xl font-black text-white tracking-tight leading-snug">
+              <h2 className="font-serif text-2xl font-semibold text-[#1A1A1A] leading-snug">
                 {product.name}
               </h2>
 
-              {/* Price Banner */}
-              <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Special Offer Price</span>
-                  <div className="flex items-baseline gap-3">
-                    <span className="text-3xl font-black text-white text-gradient-neon">
+              <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#1A1A1A]/10 flex items-center justify-between">
+                <div className="space-y-0.5 tabular-nums">
+                  <span className="text-[11px] text-[#767168] block">Price</span>
+                  <div className="flex items-baseline gap-2.5">
+                    <span className="text-2xl font-semibold text-[#1A1A1A]">
                       {I18N.formatBDT(currentPrice * quantity)}
                     </span>
-                    <span className="text-sm font-semibold text-slate-500 line-through">
+                    <span className="text-xs text-[#767168] line-through">
                       {I18N.formatBDT(originalPrice * quantity)}
                     </span>
                   </div>
                 </div>
 
-                <div className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-red-500/20 to-pink-500/20 border border-red-500/40 text-red-300 font-black text-xs">
+                <span className="px-2.5 py-1 rounded-md bg-[#9E2A2B]/10 border border-[#9E2A2B]/20 text-[#9E2A2B] font-semibold text-xs tabular-nums">
                   25% OFF
-                </div>
+                </span>
               </div>
 
-              {/* Description */}
-              <p className="text-xs text-slate-300 leading-relaxed">
-                {product.description || 'Authentic premium craftsmanship designed for comfort and modern BD lifestyle elegance.'}
+              <p className="text-xs text-[#4A4742] leading-relaxed">
+                {product.description ||
+                  'Handpicked quality curated for daily wear and festive occasions across Bangladesh.'}
               </p>
 
-              {/* Variants Selector */}
               {product.has_variants && attributeKeys.length > 0 && (
-                <div className="space-y-4 pt-2 border-t border-slate-800">
+                <div className="space-y-4 pt-3 border-t border-[#1A1A1A]/10">
                   {attributeKeys.map((key) => {
                     const uniqueValues = Array.from(
                       new Set(product.variants.map((v) => v.attributes[key]))
@@ -183,27 +169,28 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
                     return (
                       <div key={key} className="space-y-2">
-                        <label className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center justify-between">
-                          <span>Select {key}:</span>
-                          <span className="text-pink-400 font-black">{selectedAttrs[key]}</span>
-                        </label>
-                        
+                        <div className="text-xs font-medium text-[#1A1A1A] flex items-center justify-between capitalize">
+                          <span>Select {key}</span>
+                          <span className="text-[#9E2A2B] font-semibold">{selectedAttrs[key]}</span>
+                        </div>
+
                         <div className="flex flex-wrap gap-2">
                           {uniqueValues.map((val) => {
                             const isSelected = selectedAttrs[key] === val;
                             return (
                               <button
                                 key={val}
+                                type="button"
                                 onClick={() =>
                                   setSelectedAttrs((prev) => ({
                                     ...prev,
                                     [key]: val,
                                   }))
                                 }
-                                className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                                className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                                   isSelected
-                                    ? 'bg-gradient-to-r from-purple-600 to-pink-600 border-pink-400 text-white shadow-lg animated-border-hover'
-                                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
+                                    ? 'bg-[#1A1A1A] border-[#1A1A1A] text-[#FAF8F5]'
+                                    : 'bg-[#FAF8F5] border-[#1A1A1A]/15 text-[#4A4742] hover:border-[#1A1A1A]/35'
                                 }`}
                               >
                                 {val}
@@ -217,48 +204,48 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 </div>
               )}
 
-              {/* Stock Status */}
-              <div className="flex items-center justify-between text-xs font-bold pt-2">
-                <span className="text-slate-400">Inventory Status:</span>
+              <div className="flex items-center justify-between text-xs pt-2">
+                <span className="text-[#767168]">Availability</span>
                 {selectedVariant.stock_qty > 0 ? (
                   selectedVariant.stock_qty < 15 ? (
-                    <span className="text-rose-400 flex items-center gap-1.5 font-black animate-pulse">
-                      🔥 ONLY {selectedVariant.stock_qty} UNITS LEFT IN STOCK!
+                    <span className="text-[#9E2A2B] font-semibold tabular-nums">
+                      Only {selectedVariant.stock_qty} left
                     </span>
                   ) : (
-                    <span className="text-emerald-400 flex items-center gap-1">
-                      <Check className="w-4 h-4" /> In Stock ({selectedVariant.stock_qty} Available in BD Warehouse)
+                    <span className="text-[#1F6F50] font-medium inline-flex items-center gap-1 tabular-nums">
+                      <Check className="w-4 h-4" aria-hidden="true" />
+                      <span>In stock ({selectedVariant.stock_qty})</span>
                     </span>
                   )
                 ) : (
-                  <span className="text-rose-400">Out of Stock</span>
+                  <span className="text-[#B91C1C] font-medium">Out of stock</span>
                 )}
               </div>
             </div>
 
-            {/* ADD TO CART WORLD-CLASS BUTTON AREA */}
-            <div className="pt-6 border-t border-slate-800 flex items-center gap-4">
-              
-              {/* Quantity selector */}
-              <div className="flex items-center bg-slate-950 border border-slate-800 rounded-2xl p-1 shrink-0">
+            <div className="pt-5 border-t border-[#1A1A1A]/10 flex items-center gap-3">
+              <div className="flex items-center bg-[#FAF8F5] border border-[#1A1A1A]/15 rounded-xl p-1 shrink-0">
                 <button
+                  type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-white font-bold text-base cursor-pointer"
+                  aria-label="Decrease quantity"
+                  className="w-9 h-9 flex items-center justify-center text-[#4A4742] hover:text-[#1A1A1A] font-semibold cursor-pointer"
                 >
                   -
                 </button>
-                <span className="w-10 text-center text-sm font-black text-white">
+                <span className="w-8 text-center text-xs font-semibold text-[#1A1A1A] tabular-nums">
                   {quantity}
                 </span>
                 <button
+                  type="button"
                   onClick={() => setQuantity((q) => Math.min(selectedVariant.stock_qty, q + 1))}
-                  className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-white font-bold text-base cursor-pointer"
+                  aria-label="Increase quantity"
+                  className="w-9 h-9 flex items-center justify-center text-[#4A4742] hover:text-[#1A1A1A] font-semibold cursor-pointer"
                 >
                   +
                 </button>
               </div>
 
-              {/* Premium Add to Cart Button */}
               <Button
                 variant="primary"
                 size="lg"
@@ -267,25 +254,22 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   onAddToCart(product, selectedVariant, quantity);
                   onClose();
                 }}
-                className="flex-1 shadow-2xl shadow-purple-600/40 cursor-pointer font-black"
+                className="flex-1"
               >
-                <div className="flex items-center justify-between w-full gap-2">
-                  <span className="flex items-center gap-2 text-xs sm:text-sm font-black">
-                    <ShoppingBag className="w-4 h-4 text-cyan-300 animate-pulse" />
-                    <span>Add {quantity} to Shopping Cart</span>
+                <span className="inline-flex items-center justify-between w-full gap-3">
+                  <span className="inline-flex items-center gap-2 text-xs sm:text-sm">
+                    <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+                    <span>Add to Bag</span>
                   </span>
-                  <span className="bg-white/20 text-white font-mono px-3 py-1 rounded-full text-xs font-black shadow-inner shrink-0">
+                  <span className="text-xs font-semibold tabular-nums">
                     {I18N.formatBDT(currentPrice * quantity)}
                   </span>
-                </div>
+                </span>
               </Button>
-
             </div>
-
           </div>
-
         </div>
-      </motion.div>
+      </m.div>
     </div>
   );
 };

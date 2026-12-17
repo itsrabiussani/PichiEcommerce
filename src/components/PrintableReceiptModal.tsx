@@ -1,6 +1,6 @@
 import React from 'react';
 import { I18N } from '../constants/i18n';
-import { X, Printer, Download, Mail, CheckCircle2, ShieldCheck, Sparkles, MapPin, Phone } from 'lucide-react';
+import { X, Printer, ShieldCheck, MapPin } from 'lucide-react';
 import { Button } from './ui/Button';
 
 interface PrintableReceiptModalProps {
@@ -27,152 +27,136 @@ export const PrintableReceiptModal: React.FC<PrintableReceiptModalProps> = ({
   };
 
   const isDhaka = division === 'Dhaka';
-  const deliveryFee = totalAmount >= 2000 ? 0 : (isDhaka ? 70 : 120);
+  const deliveryFee = totalAmount >= 2000 ? 0 : isDhaka ? 70 : 120;
   const subtotal = totalAmount - deliveryFee;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
-      
-      <div className="relative w-full max-w-2xl bg-white text-slate-900 rounded-3xl shadow-2xl overflow-hidden border border-slate-200 my-8">
-        
-        {/* Modal Controls (Hidden during print) */}
-        <div className="p-4 bg-slate-900 text-white flex items-center justify-between print:hidden">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-pink-400" />
-            <span className="text-xs font-black">Official Customer Tax Receipt & Invoice</span>
-          </div>
+    <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-[#1A1A1A]/50">
+      <div className="relative w-full max-w-2xl bg-white text-[#1A1A1A] rounded-2xl shadow-2xl overflow-hidden border border-[#1A1A1A]/15 my-8">
+        <div className="p-4 bg-[#1A1A1A] text-[#FAF8F5] flex items-center justify-between print:hidden">
+          <span className="text-xs font-semibold">Official Order Receipt &amp; Invoice</span>
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={handlePrintPDF}
-              className="px-3 py-1.5 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white text-xs font-black rounded-xl flex items-center gap-1.5 shadow-md cursor-pointer"
+              className="px-3 py-1.5 bg-[#9E2A2B] hover:bg-[#822021] text-[#FAF8F5] text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
-              <Printer className="w-3.5 h-3.5" />
-              <span>Download PDF / Print</span>
+              <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Print / Save PDF</span>
             </button>
             <button
+              type="button"
               onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition-colors cursor-pointer"
+              aria-label="Close receipt"
+              className="p-1.5 text-[#FAF8F5]/75 hover:text-[#FAF8F5] rounded-lg cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        {/* PRINTABLE INVOICE CONTENT */}
         <div className="p-8 sm:p-10 space-y-8 print:p-0" id="printable-receipt">
-          
-          {/* Header & Logo */}
-          <div className="flex justify-between items-start border-b border-slate-200 pb-6">
+          <div className="flex justify-between items-start border-b border-[#1A1A1A]/12 pb-6">
             <div>
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center text-white font-black text-sm">
-                  P
-                </div>
-                <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-                  PichiPie <span className="text-pink-600">BD</span>
-                </h1>
-              </div>
-              <p className="text-xs text-slate-500 mt-1">Premium Fashion & Lifestyle E-Commerce</p>
-              <p className="text-[11px] text-slate-400">Dhaka, Bangladesh • Hotline: 09612-XXXXXX</p>
+              <h1 className="font-serif text-2xl font-semibold text-[#1A1A1A]">
+                Pichi<span className="text-[#9E2A2B]">Pie</span> Store
+              </h1>
+              <p className="text-xs text-[#4A4742] mt-1">Dhaka Boutique &amp; Essentials</p>
+              <p className="text-[11px] text-[#767168]">Dhaka, Bangladesh · Support: 09612-XXXXXX</p>
             </div>
 
             <div className="text-right space-y-1">
-              <span className="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 font-extrabold text-xs rounded-full border border-emerald-200">
-                PAID VIA CASH ON DELIVERY
+              <span className="inline-block px-2.5 py-1 bg-[#EDF7F2] text-[#1F6F50] font-semibold text-[11px] rounded-md border border-[#1F6F50]/20">
+                Cash on Delivery
               </span>
-              <p className="text-xs font-mono font-bold text-slate-700">INVOICE #{orderId}</p>
-              <p className="text-[11px] text-slate-500">Date: {new Date().toLocaleDateString()}</p>
+              <p className="text-xs font-mono font-semibold text-[#1A1A1A]">#{orderId}</p>
+              <p className="text-[11px] text-[#767168] tabular-nums">
+                Date: {new Date().toLocaleDateString()}
+              </p>
             </div>
           </div>
 
-          {/* Customer & Delivery Information */}
-          <div className="grid grid-cols-2 gap-6 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+          <div className="grid grid-cols-2 gap-6 bg-[#FAF8F5] p-4 rounded-xl border border-[#1A1A1A]/10 text-xs">
             <div className="space-y-1">
-              <span className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Customer Details</span>
-              <p className="font-black text-slate-900 text-sm">{customerName || 'Valued Shopper'}</p>
-              <p className="text-slate-600 flex items-center gap-1">
-                <MapPin className="w-3 h-3 text-pink-500" /> Destination: {division} Division, Bangladesh
+              <span className="font-medium text-[#767168] text-[11px]">Customer</span>
+              <p className="font-semibold text-[#1A1A1A] text-sm">
+                {customerName || 'Valued Shopper'}
+              </p>
+              <p className="text-[#4A4742] inline-flex items-center gap-1">
+                <MapPin className="w-3 h-3 text-[#9E2A2B]" aria-hidden="true" />
+                <span>{division} Division, Bangladesh</span>
               </p>
             </div>
 
             <div className="space-y-1 text-right">
-              <span className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Logistics Information</span>
-              <p className="font-bold text-slate-800">Method: Express Cash on Delivery</p>
-              <p className="text-slate-600">Verification: 100% Authentic BD Stock</p>
+              <span className="font-medium text-[#767168] text-[11px]">Fulfillment</span>
+              <p className="font-semibold text-[#1A1A1A]">Express Cash on Delivery</p>
+              <p className="text-[#4A4742]">Verified Bangladesh Stock</p>
             </div>
           </div>
 
-          {/* Itemized Table */}
           <div className="space-y-3">
-            <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">Order Item Details</h3>
+            <h3 className="text-xs font-semibold text-[#1A1A1A]">Order Summary</h3>
             <table className="w-full text-xs text-left border-collapse">
               <thead>
-                <tr className="border-b-2 border-slate-300 text-slate-500 uppercase tracking-wider font-bold">
-                  <th className="py-2">Item Description</th>
+                <tr className="border-b border-[#1A1A1A]/20 text-[#767168] font-semibold">
+                  <th className="py-2">Description</th>
                   <th className="py-2 text-center">Qty</th>
-                  <th className="py-2 text-right">Amount (BDT)</th>
+                  <th className="py-2 text-right">Amount</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-[#1A1A1A]/10">
                 <tr>
-                  <td className="py-3 font-bold text-slate-800">
-                    Curated Premium Package Items (Tracking ID: {orderId})
+                  <td className="py-3 font-medium text-[#1A1A1A]">
+                    Curated Order Package (Ref: {orderId})
                   </td>
-                  <td className="py-3 text-center font-bold text-slate-700">1 Package</td>
-                  <td className="py-3 text-right font-black text-slate-900">{I18N.formatBDT(subtotal)}</td>
+                  <td className="py-3 text-center text-[#4A4742] tabular-nums">1</td>
+                  <td className="py-3 text-right font-semibold text-[#1A1A1A] tabular-nums">
+                    {I18N.formatBDT(subtotal)}
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          {/* Cost Summary Breakdown */}
-          <div className="border-t border-slate-200 pt-4 flex justify-end">
-            <div className="w-64 space-y-2 text-xs text-slate-600">
+          <div className="border-t border-[#1A1A1A]/12 pt-4 flex justify-end">
+            <div className="w-64 space-y-2 text-xs text-[#4A4742] tabular-nums">
               <div className="flex justify-between">
-                <span>Items Subtotal:</span>
-                <span className="font-bold text-slate-800">{I18N.formatBDT(subtotal)}</span>
+                <span>Subtotal</span>
+                <span className="font-semibold text-[#1A1A1A]">{I18N.formatBDT(subtotal)}</span>
               </div>
               <div className="flex justify-between">
-                <span>Delivery Charge ({division}):</span>
-                <span className="font-bold text-emerald-600">
-                  {deliveryFee === 0 ? 'FREE' : I18N.formatBDT(deliveryFee)}
+                <span>Delivery ({division})</span>
+                <span className="font-semibold text-[#1F6F50]">
+                  {deliveryFee === 0 ? 'Free' : I18N.formatBDT(deliveryFee)}
                 </span>
               </div>
-              <div className="flex justify-between pt-2 border-t-2 border-slate-900 text-sm font-black text-slate-900">
-                <span>Total COD Payable:</span>
-                <span className="text-pink-600">{I18N.formatBDT(totalAmount)}</span>
+              <div className="flex justify-between pt-2 border-t border-[#1A1A1A] text-sm font-semibold text-[#1A1A1A]">
+                <span>Total Payable</span>
+                <span className="text-[#9E2A2B]">{I18N.formatBDT(totalAmount)}</span>
               </div>
             </div>
           </div>
 
-          {/* Barcode & Stamp Footer */}
-          <div className="pt-6 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+          <div className="pt-6 border-t border-[#1A1A1A]/12 flex items-center justify-between text-xs text-[#767168]">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-emerald-600" />
-              <span>Official PichiPie Order Verification Stamp</span>
+              <ShieldCheck className="w-4 h-4 text-[#1F6F50]" aria-hidden="true" />
+              <span>Official PichiPie Store Verification</span>
             </div>
-            <div className="text-right">
-              <div className="font-mono text-xs font-black tracking-widest text-slate-800">
-                ||||| ||| |||||| |||| |||
-              </div>
-              <span className="text-[10px] text-slate-400">{orderId}</span>
-            </div>
+            <span className="font-mono text-[11px] text-[#4A4742]">{orderId}</span>
           </div>
-
         </div>
 
-        {/* Bottom Actions */}
-        <div className="p-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-3 print:hidden">
+        <div className="p-4 bg-[#FAF8F5] border-t border-[#1A1A1A]/10 flex justify-end gap-3 print:hidden">
           <Button variant="secondary" size="sm" onClick={onClose}>
-            Close Receipt
+            Close
           </Button>
           <Button variant="primary" size="sm" onClick={handlePrintPDF}>
-            <Printer className="w-4 h-4" /> Download Official Receipt (PDF)
+            <Printer className="w-4 h-4" aria-hidden="true" />
+            <span>Print / Save PDF</span>
           </Button>
         </div>
-
       </div>
-
     </div>
   );
 };

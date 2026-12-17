@@ -1,10 +1,39 @@
 import React, { useState, useEffect } from 'react';
-import { ProductWithVariants, ProductVariant, ComboPackage, ProductReview, ProductQuestion } from '../types/database';
+import {
+  ProductWithVariants,
+  ProductVariant,
+  ComboPackage,
+  ProductReview,
+  ProductQuestion,
+} from '../types/database';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { fetchCombos, fetchProductReviews, addProductReview, fetchProductQuestions, addProductQuestion, checkUserHasPurchasedProduct, answerProductQuestion } from '../lib/supabase';
+import {
+  fetchCombos,
+  fetchProductReviews,
+  addProductReview,
+  fetchProductQuestions,
+  addProductQuestion,
+  checkUserHasPurchasedProduct,
+  answerProductQuestion,
+} from '../lib/supabase';
+import { optimizeImageUrl } from '../lib/image';
 import { I18N } from '../constants/i18n';
-import { ArrowLeft, ShoppingBag, Check, ShieldCheck, Truck, Gift, RefreshCw, Sparkles, Star, Zap, MapPin, MessageSquare, HelpCircle, CheckCircle2, Lock, User, Send, CheckCircle } from 'lucide-react';
+import {
+  ArrowLeft,
+  ShoppingBag,
+  Check,
+  ShieldCheck,
+  Truck,
+  Gift,
+  Star,
+  MessageSquare,
+  HelpCircle,
+  CheckCircle2,
+  Lock,
+  Send,
+  CheckCircle,
+} from 'lucide-react';
 import { ComboPackageCard } from '../components/ComboPackageCard';
 import { Button } from '../components/ui/Button';
 
@@ -40,26 +69,20 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   );
 
   const [relatedCombos, setRelatedCombos] = useState<ComboPackage[]>([]);
-
-  // Reviews & Q&A States
   const [reviews, setReviews] = useState<ProductReview[]>([]);
   const [questions, setQuestions] = useState<ProductQuestion[]>([]);
   const [activeTab, setActiveTab] = useState<'reviews' | 'questions'>('reviews');
   const [hasPurchased, setHasPurchased] = useState(false);
 
-  // Review Form States
   const [newRating, setNewRating] = useState(5);
   const [newTitle, setNewTitle] = useState('');
   const [newComment, setNewComment] = useState('');
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
   const [reviewMessage, setReviewMessage] = useState<string | null>(null);
 
-  // Question Form States
   const [newQuestion, setNewQuestion] = useState('');
   const [isSubmittingQuestion, setIsSubmittingQuestion] = useState(false);
   const [questionMessage, setQuestionMessage] = useState<string | null>(null);
-
-  // Admin inline answer state
   const [adminAnswerText, setAdminAnswerText] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -83,8 +106,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
   useEffect(() => {
     if (user?.email) {
-      const purchased = checkUserHasPurchasedProduct(user.email, product.id);
-      setHasPurchased(purchased);
+      setHasPurchased(checkUserHasPurchasedProduct(user.email, product.id));
     } else {
       setHasPurchased(false);
     }
@@ -103,9 +125,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     const found = product.variants.find((v) =>
       Object.entries(selectedAttrs).every(([key, val]) => v.attributes[key] === val)
     );
-    if (found) {
-      setSelectedVariant(found);
-    }
+    if (found) setSelectedVariant(found);
   }, [selectedAttrs, product]);
 
   const currentPrice = selectedVariant.price_override ?? product.base_price;
@@ -114,7 +134,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) {
-      openAuthModal();
+      openAuthModal('signin');
       return;
     }
     if (!hasPurchased) {
@@ -137,14 +157,14 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     setNewTitle('');
     setNewComment('');
     setIsSubmittingReview(false);
-    setReviewMessage('Thank you! Your verified customer review has been published.');
+    setReviewMessage('Your verified review has been published.');
     setTimeout(() => setReviewMessage(null), 4000);
   };
 
   const handleQuestionSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) {
-      openAuthModal();
+      openAuthModal('signin');
       return;
     }
     if (!newQuestion.trim()) return;
@@ -159,7 +179,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     setQuestions([added, ...questions]);
     setNewQuestion('');
     setIsSubmittingQuestion(false);
-    setQuestionMessage('Your question has been posted! Our admin team will answer shortly.');
+    setQuestionMessage('Your question has been posted.');
     setTimeout(() => setQuestionMessage(null), 4000);
   };
 
@@ -177,114 +197,108 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   const avgRating = reviews.length > 0 ? (totalRatingSum / reviews.length).toFixed(1) : '0';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
-
-      {/* Back Button */}
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12 pb-28 lg:pb-12">
       <button
+        type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-white bg-slate-900 border border-slate-800 hover:border-pink-500/50 px-4 py-2 rounded-xl transition-all shadow-md cursor-pointer"
+        className="inline-flex items-center gap-2 text-xs font-medium text-[#1A1A1A] bg-white border border-[#1A1A1A]/15 hover:border-[#1A1A1A]/35 px-4 py-2 rounded-xl transition-colors cursor-pointer"
       >
         <ArrowLeft className="w-4 h-4" />
-        <span>Back to Store Catalog</span>
+        <span>Back to Catalog</span>
       </button>
 
-      {/* MAIN PRODUCT DISPLAY GRID */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 bg-slate-900/90 border border-purple-500/30 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden border-glow">
-
-        {/* LEFT: GALLERY */}
+      {/* Main Product Display */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 bg-white border border-[#1A1A1A]/10 rounded-3xl p-6 sm:p-10">
+        {/* Gallery */}
         <div className="space-y-4">
-          <div className="aspect-square rounded-3xl overflow-hidden bg-slate-950 border border-slate-800 relative shadow-2xl group">
+          <div className="aspect-square rounded-2xl overflow-hidden bg-[#F3EFE8] border border-[#1A1A1A]/10 relative">
             <img
-              src={selectedImage || 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=800&q=80'}
+              src={optimizeImageUrl(selectedImage, 800, 80)}
               alt={product.name}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              className="w-full h-full object-cover"
             />
-
-            <div className="absolute top-4 left-4 bg-gradient-to-r from-red-600 to-pink-600 text-white text-xs font-black px-3.5 py-1 rounded-full shadow-lg flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
-              <span>FLASH SALE OFFER</span>
-            </div>
           </div>
 
           {product.images && product.images.length > 1 && (
-            <div className="flex items-center gap-3 overflow-x-auto pb-2">
+            <div className="flex items-center gap-3 overflow-x-auto pb-1">
               {product.images.map((img, idx) => (
                 <button
                   key={idx}
+                  type="button"
                   onClick={() => setSelectedImage(img)}
-                  className={`w-20 h-20 rounded-2xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${selectedImage === img
-                    ? 'border-pink-500 scale-105 shadow-lg shadow-pink-500/30'
-                    : 'border-slate-800 opacity-60 hover:opacity-100'
-                    }`}
+                  className={`w-20 h-20 rounded-xl overflow-hidden border transition-all shrink-0 cursor-pointer ${
+                    selectedImage === img
+                      ? 'border-[#9E2A2B] ring-1 ring-[#9E2A2B]'
+                      : 'border-[#1A1A1A]/12 opacity-70 hover:opacity-100'
+                  }`}
                 >
-                  <img src={img} alt="" className="w-full h-full object-cover" />
+                  <img
+                    src={optimizeImageUrl(img, 160, 75)}
+                    alt=""
+                    className="w-full h-full object-cover"
+                  />
                 </button>
               ))}
             </div>
           )}
 
-          {/* Trust Guarantee Grid */}
-          <div className="grid grid-cols-2 gap-3 pt-4 border-t border-slate-800 text-xs font-semibold text-slate-300">
-            <div className="flex items-center gap-2 p-3 rounded-2xl bg-slate-950 border border-slate-800">
-              <Truck className="w-4 h-4 text-cyan-400" />
-              <span>Express Delivery BD</span>
+          <div className="grid grid-cols-2 gap-3 pt-4 border-t border-[#1A1A1A]/10 text-xs font-medium text-[#4A4742]">
+            <div className="flex items-center gap-2 p-3 rounded-xl bg-[#FAF8F5] border border-[#1A1A1A]/10">
+              <Truck className="w-4 h-4 text-[#9E2A2B]" aria-hidden="true" />
+              <span>64-District Delivery</span>
             </div>
-            <div className="flex items-center gap-2 p-3 rounded-2xl bg-slate-950 border border-slate-800">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <div className="flex items-center gap-2 p-3 rounded-xl bg-[#FAF8F5] border border-[#1A1A1A]/10">
+              <ShieldCheck className="w-4 h-4 text-[#1F6F50]" aria-hidden="true" />
               <span>Cash on Delivery</span>
             </div>
           </div>
         </div>
 
-        {/* RIGHT: DETAILS & ACTIONS */}
+        {/* Details & Purchase Actions */}
         <div className="flex flex-col justify-between space-y-6">
-
           <div className="space-y-4">
-
-            {/* Category & Star Rating */}
-            <div className="flex items-center justify-between">
-              <span className="px-3.5 py-1 rounded-full bg-purple-950/80 border border-purple-500/30 text-purple-300 text-xs font-black uppercase tracking-wider">
-                {product.category?.name || 'Fashion'}
+            <div className="flex items-center justify-between gap-2">
+              <span className="px-3 py-1 rounded-md bg-[#F3EFE8] border border-[#1A1A1A]/10 text-[#4A4742] text-xs font-medium">
+                {product.category?.name || 'Collection'}
               </span>
 
-              <div className="flex items-center gap-1.5 text-amber-400 text-xs font-bold bg-slate-950 px-3 py-1 rounded-full border border-slate-800">
-                <Star className="w-4 h-4 fill-amber-400" />
-                <span>{reviews.length > 0 ? `${avgRating} (${reviews.length} Reviews)` : 'New Product'}</span>
+              <div className="inline-flex items-center gap-1.5 text-[#1A1A1A] text-xs font-medium tabular-nums">
+                <Star className="w-4 h-4 text-[#B58938] fill-[#B58938]" aria-hidden="true" />
+                <span>
+                  {reviews.length > 0 ? `${avgRating} (${reviews.length} reviews)` : 'New arrival'}
+                </span>
               </div>
             </div>
 
-            {/* Title */}
-            <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+            <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1A1A1A] leading-tight">
               {product.name}
             </h1>
 
-            {/* Pricing Banner */}
-            <div className="p-5 rounded-3xl bg-slate-950 border border-slate-800 flex items-center justify-between shadow-xl">
-              <div className="space-y-0.5">
-                <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block">Special Price</span>
+            <div className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#1A1A1A]/10 flex items-center justify-between">
+              <div className="space-y-0.5 tabular-nums">
+                <span className="text-xs text-[#767168] block">Price</span>
                 <div className="flex items-baseline gap-3">
-                  <span className="text-4xl font-black text-white text-gradient-neon">
+                  <span className="text-3xl font-semibold text-[#1A1A1A]">
                     {I18N.formatBDT(currentPrice * quantity)}
                   </span>
-                  <span className="text-base font-semibold text-slate-500 line-through">
+                  <span className="text-sm text-[#767168] line-through">
                     {I18N.formatBDT(originalPrice * quantity)}
                   </span>
                 </div>
               </div>
 
-              <div className="px-4 py-2 rounded-2xl bg-gradient-to-r from-red-500/20 to-pink-500/20 border border-red-500/40 text-red-300 font-black text-sm">
+              <span className="px-3 py-1.5 rounded-lg bg-[#9E2A2B]/10 border border-[#9E2A2B]/20 text-[#9E2A2B] font-semibold text-xs tabular-nums">
                 25% OFF
-              </div>
+              </span>
             </div>
 
-            {/* Description */}
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              {product.description || 'Authentic premium craftsmanship designed for comfort and modern BD lifestyle elegance.'}
+            <p className="text-xs sm:text-sm text-[#4A4742] leading-relaxed">
+              {product.description ||
+                'Authentic craftsmanship curated for comfort and everyday elegance across Bangladesh.'}
             </p>
 
-            {/* Variants Selector */}
             {product.has_variants && attributeKeys.length > 0 && (
-              <div className="space-y-4 pt-4 border-t border-slate-800">
+              <div className="space-y-4 pt-4 border-t border-[#1A1A1A]/10">
                 {attributeKeys.map((key) => {
                   const uniqueValues = Array.from(
                     new Set(product.variants.map((v) => v.attributes[key]))
@@ -292,27 +306,29 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
                   return (
                     <div key={key} className="space-y-2">
-                      <label className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center justify-between">
-                        <span>Select {key}:</span>
-                        <span className="text-pink-400 font-black">{selectedAttrs[key]}</span>
-                      </label>
+                      <div className="text-xs font-medium text-[#1A1A1A] flex items-center justify-between capitalize">
+                        <span>Select {key}</span>
+                        <span className="text-[#9E2A2B] font-semibold">{selectedAttrs[key]}</span>
+                      </div>
 
-                      <div className="flex flex-wrap gap-2.5">
+                      <div className="flex flex-wrap gap-2">
                         {uniqueValues.map((val) => {
                           const isSelected = selectedAttrs[key] === val;
                           return (
                             <button
                               key={val}
+                              type="button"
                               onClick={() =>
                                 setSelectedAttrs((prev) => ({
                                   ...prev,
                                   [key]: val,
                                 }))
                               }
-                              className={`px-5 py-2.5 rounded-2xl text-xs font-bold border transition-all cursor-pointer ${isSelected
-                                ? 'bg-gradient-to-r from-purple-600 to-pink-600 border-pink-400 text-white shadow-lg animated-border-hover'
-                                : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
-                                }`}
+                              className={`px-4 py-2 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
+                                isSelected
+                                  ? 'bg-[#1A1A1A] border-[#1A1A1A] text-[#FAF8F5]'
+                                  : 'bg-[#FAF8F5] border-[#1A1A1A]/15 text-[#4A4742] hover:border-[#1A1A1A]/35'
+                              }`}
                             >
                               {val}
                             </button>
@@ -325,167 +341,166 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               </div>
             )}
 
-            {/* Stock Status */}
-            <div className="flex items-center justify-between text-xs font-bold pt-2">
-              <span className="text-slate-400">Inventory Status:</span>
+            <div className="flex items-center justify-between text-xs pt-2">
+              <span className="text-[#767168]">Stock status</span>
               {selectedVariant.stock_qty > 0 ? (
-                <span className="text-emerald-400 flex items-center gap-1">
-                  <Check className="w-4 h-4" /> In Stock ({selectedVariant.stock_qty} Available in BD Warehouse)
+                <span className="text-[#1F6F50] font-medium inline-flex items-center gap-1 tabular-nums">
+                  <Check className="w-4 h-4" aria-hidden="true" />
+                  <span>In stock ({selectedVariant.stock_qty} available)</span>
                 </span>
               ) : (
-                <span className="text-rose-400">Out of Stock</span>
+                <span className="text-[#B91C1C] font-medium">Out of stock</span>
               )}
             </div>
-
           </div>
 
-          {/* DESKTOP ADD TO CART ACTION BAR */}
-          <div className="pt-6 border-t border-slate-800 flex items-center gap-4">
-
-            {/* Quantity selector */}
-            <div className="flex items-center bg-slate-950 border border-slate-800 rounded-2xl p-1 shrink-0">
+          <div className="pt-6 border-t border-[#1A1A1A]/10 flex items-center gap-4">
+            <div className="flex items-center bg-[#FAF8F5] border border-[#1A1A1A]/15 rounded-xl p-1 shrink-0">
               <button
+                type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="w-11 h-11 flex items-center justify-center text-slate-400 hover:text-white font-bold text-lg cursor-pointer"
+                aria-label="Decrease quantity"
+                className="w-10 h-10 flex items-center justify-center text-[#4A4742] hover:text-[#1A1A1A] font-semibold cursor-pointer"
               >
                 -
               </button>
-              <span className="w-12 text-center text-base font-black text-white">
+              <span className="w-10 text-center text-sm font-semibold text-[#1A1A1A] tabular-nums">
                 {quantity}
               </span>
               <button
+                type="button"
                 onClick={() => setQuantity((q) => Math.min(selectedVariant.stock_qty, q + 1))}
-                className="w-11 h-11 flex items-center justify-center text-slate-400 hover:text-white font-bold text-lg cursor-pointer"
+                aria-label="Increase quantity"
+                className="w-10 h-10 flex items-center justify-center text-[#4A4742] hover:text-[#1A1A1A] font-semibold cursor-pointer"
               >
                 +
               </button>
             </div>
 
-            {/* World-Class Add to Cart Button */}
             <Button
               variant="primary"
               size="lg"
               disabled={selectedVariant.stock_qty <= 0}
               onClick={() => addToCart(product, selectedVariant, quantity)}
-              className="flex-1 shadow-2xl shadow-purple-600/40 cursor-pointer font-black"
+              className="flex-1"
             >
-              <div className="flex items-center justify-between w-full gap-2">
-                <span className="flex items-center gap-2 text-sm font-black">
-                  <ShoppingBag className="w-5 h-5 text-cyan-300 animate-pulse" />
-                  <span>Add {quantity} to Shopping Cart</span>
+              <span className="inline-flex items-center justify-between w-full gap-3">
+                <span className="inline-flex items-center gap-2 text-xs sm:text-sm">
+                  <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+                  <span>Add {quantity} to Bag</span>
                 </span>
-                <span className="bg-white/20 text-white font-mono px-3 py-1 rounded-full text-xs font-black shadow-inner shrink-0">
+                <span className="text-xs font-semibold tabular-nums">
                   {I18N.formatBDT(currentPrice * quantity)}
                 </span>
-              </div>
+              </span>
             </Button>
-
           </div>
-
         </div>
-
       </div>
 
-      {/* CUSTOMER REVIEWS & Q&A SECTION */}
-      <div className="bg-slate-900/90 border border-purple-500/30 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-8 animated-border-hover">
-
-        {/* Section Tabs Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-          <div className="flex items-center gap-3">
+      {/* Reviews & Q&A */}
+      <div className="bg-white border border-[#1A1A1A]/10 rounded-3xl p-6 sm:p-10 space-y-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1A1A1A]/10 pb-4">
+          <div className="flex items-center gap-2.5">
             <button
+              type="button"
               onClick={() => setActiveTab('reviews')}
-              className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-black transition-all cursor-pointer flex items-center gap-2 ${activeTab === 'reviews'
-                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-pink-600/20'
-                : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
-                }`}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors cursor-pointer inline-flex items-center gap-2 tabular-nums ${
+                activeTab === 'reviews'
+                  ? 'bg-[#1A1A1A] text-[#FAF8F5]'
+                  : 'bg-[#FAF8F5] text-[#4A4742] hover:text-[#1A1A1A] border border-[#1A1A1A]/10'
+              }`}
             >
-              <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-              <span>Customer Reviews ({reviews.length})</span>
+              <Star className="w-4 h-4 text-[#B58938] fill-[#B58938]" aria-hidden="true" />
+              <span>Reviews ({reviews.length})</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab('questions')}
-              className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-black transition-all cursor-pointer flex items-center gap-2 ${activeTab === 'questions'
-                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-pink-600/20'
-                : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
-                }`}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors cursor-pointer inline-flex items-center gap-2 tabular-nums ${
+                activeTab === 'questions'
+                  ? 'bg-[#1A1A1A] text-[#FAF8F5]'
+                  : 'bg-[#FAF8F5] text-[#4A4742] hover:text-[#1A1A1A] border border-[#1A1A1A]/10'
+              }`}
             >
-              <HelpCircle className="w-4 h-4 text-cyan-400" />
-              <span>Questions & Answers ({questions.length})</span>
+              <HelpCircle className="w-4 h-4" aria-hidden="true" />
+              <span>Q&amp;A ({questions.length})</span>
             </button>
           </div>
 
-          {/* Average Rating Breakdown */}
           {reviews.length > 0 && (
-            <div className="flex items-center gap-2 bg-slate-950 px-3.5 py-1.5 rounded-xl border border-slate-800">
-              <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-              <span className="text-sm font-black text-white">{avgRating} / 5.0</span>
-              <span className="text-xs text-slate-400">({reviews.length} Verified Reviews)</span>
+            <div className="inline-flex items-center gap-2 text-xs text-[#4A4742] tabular-nums">
+              <Star className="w-4 h-4 text-[#B58938] fill-[#B58938]" aria-hidden="true" />
+              <span className="font-semibold text-[#1A1A1A]">{avgRating} / 5.0</span>
+              <span>({reviews.length} verified)</span>
             </div>
           )}
         </div>
 
-        {/* TAB 1: CUSTOMER REVIEWS */}
         {activeTab === 'reviews' && (
           <div className="space-y-8">
-
-            {/* Review Submission Box / Verified Purchase Check */}
-            <div className="p-6 bg-slate-950 rounded-2xl border border-slate-800 space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 className="text-sm font-black text-white flex items-center gap-2">
-                  <MessageSquare className="w-4 h-4 text-pink-400" />
-                  <span>Write a Product Review</span>
+            <div className="p-6 bg-[#FAF8F5] rounded-2xl border border-[#1A1A1A]/10 space-y-4">
+              <div className="flex items-center justify-between border-b border-[#1A1A1A]/10 pb-3">
+                <h3 className="text-sm font-semibold text-[#1A1A1A] inline-flex items-center gap-2">
+                  <MessageSquare className="w-4 h-4 text-[#9E2A2B]" aria-hidden="true" />
+                  <span>Write a Review</span>
                 </h3>
                 {hasPurchased ? (
-                  <span className="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                  <span className="text-[11px] font-medium text-[#1F6F50] bg-[#EDF7F2] border border-[#1F6F50]/20 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3" /> Verified Buyer
                   </span>
                 ) : (
-                  <span className="text-[11px] font-bold text-slate-400 bg-slate-900 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                    <Lock className="w-3 h-3 text-amber-400" /> Purchase Required
+                  <span className="text-[11px] font-medium text-[#767168] bg-white border border-[#1A1A1A]/10 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+                    <Lock className="w-3 h-3" /> Purchase Required
                   </span>
                 )}
               </div>
 
               {!user ? (
                 <div className="text-center py-4 space-y-3">
-                  <p className="text-xs text-slate-300">Please Sign In with your account to leave a verified review.</p>
+                  <p className="text-xs text-[#4A4742]">
+                    Sign in to submit a verified customer review.
+                  </p>
                   <Button variant="primary" size="sm" onClick={() => openAuthModal('signin')}>
-                    Sign In to Write Review
+                    Sign In
                   </Button>
                 </div>
               ) : !hasPurchased ? (
-                <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs leading-relaxed flex items-start gap-3">
-                  <Lock className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <div className="p-4 rounded-xl bg-[#FDF5EA] border border-[#B58938]/25 text-[#4A4742] text-xs leading-relaxed flex items-start gap-3">
+                  <Lock className="w-4 h-4 text-[#9A5B13] shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <strong className="block font-black text-white">Verified Customer Review Guarantee:</strong>
-                    Only customers who have previously ordered this product can write a review. Place an order for this item to unlock your review access!
+                    <strong className="block font-semibold text-[#1A1A1A]">
+                      Verified Purchase Requirement
+                    </strong>
+                    Only customers who have ordered this item can publish a review.
                   </div>
                 </div>
               ) : (
                 <form onSubmit={handleReviewSubmit} className="space-y-4">
                   {reviewMessage && (
-                    <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-bold rounded-xl flex items-center gap-2">
+                    <div className="p-3 bg-[#EDF7F2] border border-[#1F6F50]/25 text-[#1F6F50] text-xs font-medium rounded-xl inline-flex items-center gap-2">
                       <CheckCircle className="w-4 h-4" />
                       <span>{reviewMessage}</span>
                     </div>
                   )}
 
                   <div className="flex items-center gap-4">
-                    <label className="text-xs font-bold text-slate-300">Your Rating *</label>
+                    <label className="text-xs font-medium text-[#1A1A1A]">Rating</label>
                     <div className="flex items-center gap-1">
                       {[1, 2, 3, 4, 5].map((star) => (
                         <button
                           key={star}
                           type="button"
                           onClick={() => setNewRating(star)}
-                          className="p-1 hover:scale-125 transition-transform"
+                          className="p-1 cursor-pointer"
                         >
                           <Star
-                            className={`w-5 h-5 ${star <= newRating
-                              ? 'text-amber-400 fill-amber-400'
-                              : 'text-slate-700'
-                              }`}
+                            className={`w-5 h-5 ${
+                              star <= newRating
+                                ? 'text-[#B58938] fill-[#B58938]'
+                                : 'text-[#D6CFC4]'
+                            }`}
                           />
                         </button>
                       ))}
@@ -493,140 +508,153 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-slate-300 block mb-1">Review Title</label>
+                    <label className="text-xs font-medium text-[#1A1A1A] block mb-1">
+                      Review Title
+                    </label>
                     <input
                       type="text"
-                      placeholder="e.g. Excellent quality Jamdani Saree & fast delivery!"
+                      placeholder="Summary of your experience"
                       value={newTitle}
                       onChange={(e) => setNewTitle(e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-pink-500"
+                      className="w-full bg-white border border-[#1A1A1A]/15 rounded-xl px-3.5 py-2 text-xs text-[#1A1A1A] placeholder-[#767168] focus:outline-none focus:border-[#9E2A2B]"
                     />
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-slate-300 block mb-1">Review Comment *</label>
+                    <label className="text-xs font-medium text-[#1A1A1A] block mb-1">
+                      Comment
+                    </label>
                     <textarea
                       required
                       rows={3}
-                      placeholder="Describe your experience with the product, fabric quality, size fit or performance..."
+                      placeholder="Share details on fabric quality, fit, or delivery"
                       value={newComment}
                       onChange={(e) => setNewComment(e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-pink-500 leading-relaxed font-sans"
+                      className="w-full bg-white border border-[#1A1A1A]/15 rounded-xl p-3 text-xs text-[#1A1A1A] placeholder-[#767168] focus:outline-none focus:border-[#9E2A2B] leading-relaxed"
                     />
                   </div>
 
                   <div className="flex justify-end">
                     <Button
-                      variant="neon"
+                      variant="primary"
                       size="sm"
                       disabled={isSubmittingReview || !newComment.trim()}
                       type="submit"
-                      className="shadow-lg font-black"
+                      icon={<Send className="w-3.5 h-3.5" />}
                     >
-                      <Send className="w-3.5 h-3.5" />
-                      <span>Submit Verified Review</span>
+                      Submit Review
                     </Button>
                   </div>
                 </form>
               )}
             </div>
 
-            {/* List of Published Reviews */}
             <div className="space-y-4">
-              <h4 className="text-xs font-black text-slate-300 uppercase tracking-wider">
+              <h4 className="text-xs font-semibold text-[#4A4742]">
                 Published Reviews ({reviews.length})
               </h4>
 
               {reviews.length === 0 ? (
-                <div className="p-6 rounded-2xl bg-slate-950 border border-dashed border-slate-800 text-center text-xs text-slate-400">
-                  ⭐ No customer reviews published for this product yet. Order this item to leave the first review!
+                <div className="p-6 rounded-xl bg-[#FAF8F5] border border-dashed border-[#1A1A1A]/15 text-center text-xs text-[#767168]">
+                  No reviews yet. Purchase this item to leave the first verified review.
                 </div>
               ) : (
                 <div className="space-y-3">
                   {reviews.map((rev) => (
                     <div
                       key={rev.id}
-                      className="p-4 bg-slate-950 rounded-2xl border border-slate-800 space-y-2"
+                      className="p-4 bg-[#FAF8F5] rounded-xl border border-[#1A1A1A]/10 space-y-2"
                     >
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 p-0.5 flex items-center justify-center font-black text-xs text-white uppercase">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-7 h-7 rounded-full bg-[#1A1A1A] text-[#FAF8F5] flex items-center justify-center font-semibold text-xs uppercase">
                             {rev.user_name.charAt(0)}
                           </div>
                           <div>
-                            <span className="text-xs font-bold text-white block">{rev.user_name}</span>
-                            <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1">
+                            <span className="text-xs font-semibold text-[#1A1A1A] block">
+                              {rev.user_name}
+                            </span>
+                            <span className="text-[10px] font-medium text-[#1F6F50] inline-flex items-center gap-1">
                               <CheckCircle2 className="w-3 h-3" /> Verified Buyer
                             </span>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-0.5">
                           {[1, 2, 3, 4, 5].map((star) => (
                             <Star
                               key={star}
-                              className={`w-3.5 h-3.5 ${star <= rev.rating ? 'text-amber-400 fill-amber-400' : 'text-slate-800'
-                                }`}
+                              className={`w-3.5 h-3.5 ${
+                                star <= rev.rating
+                                  ? 'text-[#B58938] fill-[#B58938]'
+                                  : 'text-[#D6CFC4]'
+                              }`}
                             />
                           ))}
                         </div>
                       </div>
 
-                      {rev.title && <h5 className="text-xs font-black text-white">{rev.title}</h5>}
-                      <p className="text-xs text-slate-300 leading-relaxed">{rev.comment}</p>
-                      <span className="text-[10px] text-slate-500 block text-right font-mono">
-                        {new Date(rev.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                      {rev.title && (
+                        <h5 className="text-xs font-semibold text-[#1A1A1A]">{rev.title}</h5>
+                      )}
+                      <p className="text-xs text-[#4A4742] leading-relaxed">{rev.comment}</p>
+                      <span className="text-[10px] text-[#767168] block text-right">
+                        {new Date(rev.created_at).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })}
                       </span>
                     </div>
                   ))}
                 </div>
               )}
             </div>
-
           </div>
         )}
 
-        {/* TAB 2: QUESTIONS & ANSWERS */}
         {activeTab === 'questions' && (
           <div className="space-y-8">
-
-            {/* Ask Question Box */}
-            <div className="p-6 bg-slate-950 rounded-2xl border border-slate-800 space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 className="text-sm font-black text-white flex items-center gap-2">
-                  <HelpCircle className="w-4 h-4 text-cyan-400" />
-                  <span>Ask a Question about this Product</span>
+            <div className="p-6 bg-[#FAF8F5] rounded-2xl border border-[#1A1A1A]/10 space-y-4">
+              <div className="flex items-center justify-between border-b border-[#1A1A1A]/10 pb-3">
+                <h3 className="text-sm font-semibold text-[#1A1A1A] inline-flex items-center gap-2">
+                  <HelpCircle className="w-4 h-4 text-[#9E2A2B]" aria-hidden="true" />
+                  <span>Ask a Question</span>
                 </h3>
-                <span className="text-[10px] font-bold text-cyan-400 bg-cyan-500/10 border border-cyan-500/30 px-2.5 py-0.5 rounded-full">
-                  Admin Response Promised
+                <span className="text-[11px] font-medium text-[#4A4742]">
+                  Answered by PichiPie Team
                 </span>
               </div>
 
               {!user ? (
                 <div className="text-center py-4 space-y-3">
-                  <p className="text-xs text-slate-300">Please Sign In to ask questions about this product.</p>
+                  <p className="text-xs text-[#4A4742]">
+                    Sign in to ask a question about this product.
+                  </p>
                   <Button variant="primary" size="sm" onClick={() => openAuthModal('signin')}>
-                    Sign In to Ask Question
+                    Sign In
                   </Button>
                 </div>
               ) : (
                 <form onSubmit={handleQuestionSubmit} className="space-y-4">
                   {questionMessage && (
-                    <div className="p-3 bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-bold rounded-xl flex items-center gap-2">
+                    <div className="p-3 bg-[#EDF7F2] border border-[#1F6F50]/25 text-[#1F6F50] text-xs font-medium rounded-xl inline-flex items-center gap-2">
                       <CheckCircle className="w-4 h-4" />
                       <span>{questionMessage}</span>
                     </div>
                   )}
 
                   <div>
-                    <label className="text-xs font-bold text-slate-300 block mb-1">Your Question *</label>
+                    <label className="text-xs font-medium text-[#1A1A1A] block mb-1">
+                      Your Question
+                    </label>
                     <textarea
                       required
                       rows={2}
-                      placeholder="e.g. Is this Dhakai Jamdani 100% pure cotton? Does it come with a blouse piece?"
+                      placeholder="Ask about material, dimensions, or delivery time"
                       value={newQuestion}
                       onChange={(e) => setNewQuestion(e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 leading-relaxed font-sans"
+                      className="w-full bg-white border border-[#1A1A1A]/15 rounded-xl p-3 text-xs text-[#1A1A1A] placeholder-[#767168] focus:outline-none focus:border-[#9E2A2B] leading-relaxed"
                     />
                   </div>
 
@@ -636,74 +664,81 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       size="sm"
                       disabled={isSubmittingQuestion || !newQuestion.trim()}
                       type="submit"
-                      className="shadow-lg font-black"
+                      icon={<Send className="w-3.5 h-3.5" />}
                     >
-                      <Send className="w-3.5 h-3.5" />
-                      <span>Post Question</span>
+                      Post Question
                     </Button>
                   </div>
                 </form>
               )}
             </div>
 
-            {/* List of Questions & Admin Answers */}
             <div className="space-y-4">
-              <h4 className="text-xs font-black text-slate-300 uppercase tracking-wider">
-                Product Q&A Thread ({questions.length})
+              <h4 className="text-xs font-semibold text-[#4A4742]">
+                Q&amp;A Thread ({questions.length})
               </h4>
 
               {questions.length === 0 ? (
-                <div className="p-6 rounded-2xl bg-slate-950 border border-dashed border-slate-800 text-center text-xs text-slate-400">
-                  ❓ No questions asked yet. Have a question about size, material or delivery? Ask above!
+                <div className="p-6 rounded-xl bg-[#FAF8F5] border border-dashed border-[#1A1A1A]/15 text-center text-xs text-[#767168]">
+                  No questions asked yet.
                 </div>
               ) : (
                 <div className="space-y-4">
                   {questions.map((q) => (
-                    <div key={q.id} className="p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-3">
+                    <div
+                      key={q.id}
+                      className="p-5 bg-[#FAF8F5] rounded-xl border border-[#1A1A1A]/10 space-y-3"
+                    >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-start gap-2.5">
-                          <div className="w-7 h-7 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center font-bold text-xs text-cyan-400 shrink-0">
+                          <div className="w-7 h-7 rounded-full bg-white border border-[#1A1A1A]/12 flex items-center justify-center font-semibold text-xs text-[#9E2A2B] shrink-0">
                             Q
                           </div>
                           <div>
-                            <span className="text-xs font-bold text-slate-400 block">{q.user_name} asked:</span>
-                            <p className="text-xs font-black text-white leading-relaxed mt-0.5">{q.question}</p>
+                            <span className="text-xs text-[#767168] block">
+                              {q.user_name} asked
+                            </span>
+                            <p className="text-xs font-semibold text-[#1A1A1A] leading-relaxed mt-0.5">
+                              {q.question}
+                            </p>
                           </div>
                         </div>
-                        <span className="text-[10px] text-slate-500 font-mono shrink-0">
-                          {new Date(q.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                        <span className="text-[10px] text-[#767168] shrink-0">
+                          {new Date(q.created_at).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                          })}
                         </span>
                       </div>
 
-                      {/* Admin Answer Box */}
                       {q.answer ? (
-                        <div className="ml-6 p-3.5 bg-gradient-to-r from-purple-950/60 to-pink-950/60 border border-purple-500/30 rounded-xl space-y-1">
-                          <div className="flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-pink-400 animate-pulse" />
-                            <span className="text-[11px] font-black text-pink-300 uppercase tracking-wider">PichiPie Admin Answer:</span>
-                          </div>
-                          <p className="text-xs text-slate-200 leading-relaxed font-medium">{q.answer}</p>
+                        <div className="ml-6 p-3.5 bg-white border border-[#1A1A1A]/10 rounded-xl space-y-1">
+                          <span className="text-[11px] font-semibold text-[#9E2A2B] block">
+                            PichiPie Team Response
+                          </span>
+                          <p className="text-xs text-[#1A1A1A] leading-relaxed">{q.answer}</p>
                         </div>
                       ) : (
-                        <div className="ml-6 p-2.5 bg-slate-900/50 border border-slate-800 rounded-xl text-[11px] text-slate-400 flex items-center justify-between">
-                          <span>⏳ Awaiting Official Admin Answer...</span>
+                        <div className="ml-6 p-2.5 bg-white border border-[#1A1A1A]/10 rounded-xl text-[11px] text-[#767168] flex items-center justify-between gap-3">
+                          <span>Awaiting store response</span>
 
-                          {/* Quick Admin Inline Answer (if user is admin) */}
                           {user?.role === 'admin' && (
-                            <div className="flex items-center gap-2 w-full max-w-xs ml-4">
+                            <div className="flex items-center gap-2 w-full max-w-xs">
                               <input
                                 type="text"
-                                placeholder="Type admin answer..."
+                                placeholder="Type answer..."
                                 value={adminAnswerText[q.id] || ''}
-                                onChange={(e) => setAdminAnswerText({ ...adminAnswerText, [q.id]: e.target.value })}
-                                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white focus:outline-none focus:border-pink-500"
+                                onChange={(e) =>
+                                  setAdminAnswerText({ ...adminAnswerText, [q.id]: e.target.value })
+                                }
+                                className="w-full bg-[#FAF8F5] border border-[#1A1A1A]/15 rounded-lg px-2 py-1 text-[11px] text-[#1A1A1A] focus:outline-none focus:border-[#9E2A2B]"
                               />
                               <button
                                 type="button"
                                 onClick={() => handleAdminAnswerSubmit(q.id)}
-                                className="px-2.5 py-1 bg-pink-600 hover:bg-pink-500 text-white font-bold text-[10px] rounded-lg shrink-0"
+                                className="px-2.5 py-1 bg-[#1A1A1A] hover:bg-[#9E2A2B] text-[#FAF8F5] font-semibold text-[10px] rounded-lg shrink-0 cursor-pointer"
                               >
-                                Answer
+                                Reply
                               </button>
                             </div>
                           )}
@@ -714,20 +749,22 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 </div>
               )}
             </div>
-
           </div>
         )}
-
       </div>
 
-      {/* FREQUENTLY BOUGHT TOGETHER (Combos) */}
+      {/* Frequently Bought Together */}
       {relatedCombos.length > 0 && (
-        <div className="pt-12 border-t border-slate-800 space-y-6">
-          <div className="flex items-center gap-2">
-            <Gift className="w-5 h-5 text-pink-400" />
-            <h2 className="text-2xl font-black text-white">Frequently Bought Together</h2>
+        <div className="pt-8 border-t border-[#1A1A1A]/10 space-y-6">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#9E2A2B]">
+              <Gift className="w-4 h-4" aria-hidden="true" />
+              <span>Bundle &amp; Save</span>
+            </div>
+            <h2 className="font-serif text-2xl font-semibold text-[#1A1A1A]">
+              Frequently Bought Together
+            </h2>
           </div>
-          <p className="text-xs text-slate-400">Bundle this product with matching items and save in BDT</p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {relatedCombos.map((combo) => (
@@ -742,11 +779,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         </div>
       )}
 
-      {/* MOBILE STICKY ADD TO CART BAR */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 p-4 bg-slate-950/95 backdrop-blur-md border-t border-purple-500/30 z-40 flex items-center justify-between gap-4 shadow-2xl">
-        <div>
-          <span className="text-[10px] text-slate-400 font-bold block">Total Price</span>
-          <span className="text-lg font-black text-white text-gradient-neon">
+      {/* Mobile Sticky Purchase Bar */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 p-4 bg-[#FAF8F5]/95 border-t border-[#1A1A1A]/15 z-40 flex items-center justify-between gap-4">
+        <div className="tabular-nums">
+          <span className="text-[10px] text-[#767168] block">Total</span>
+          <span className="text-base font-semibold text-[#1A1A1A]">
             {I18N.formatBDT(currentPrice * quantity)}
           </span>
         </div>
@@ -756,13 +793,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           size="md"
           disabled={selectedVariant.stock_qty <= 0}
           onClick={() => addToCart(product, selectedVariant, quantity)}
-          className="shadow-lg cursor-pointer"
+          icon={<ShoppingBag className="w-4 h-4" />}
         >
-          <ShoppingBag className="w-4 h-4 text-cyan-300" />
-          <span>Add to Cart ({I18N.formatBDT(currentPrice * quantity)})</span>
+          Add to Bag
         </Button>
       </div>
-
     </div>
   );
 };
